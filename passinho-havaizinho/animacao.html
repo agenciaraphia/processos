@@ -39,8 +39,9 @@ const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3)
 const easeOutBack = (t, s = 1.9) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
 const easeOutElastic = t => t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - .75) * (2 * Math.PI) / 3) + 1;
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-// beat envelope: 1 right on the beat, decays fast
-const beatPulse = t => Math.exp(-((t % BEAT) / BEAT) * 5);
+// pulso lento e suave (ciclo de 2,4 s → 15 ciclos em 36 s, loop perfeito)
+const PULSE = 2.4;
+const beatPulse = t => 0.5 - 0.5 * Math.cos(2 * Math.PI * t / PULSE);
 
 const C = {
   deep: '#03200e', dark: '#07361a', mid: '#0f5e2b', green: '#18913f', bright: '#2fc25a',
@@ -198,7 +199,7 @@ function drawNotes(t, a) {
     const travel = H + 200, y = H + 100 - ((t + n.phase) * n.speed) % travel;
     const x = n.x + Math.sin((t + n.phase) * 1.3) * n.sway;
     const fade = clamp((H + 100 - y) / 200) * clamp((y + 80) / 260);
-    const sc = 1 + .18 * beatPulse(t);
+    const sc = 1 + .08 * beatPulse(t);
     ctx.save(); ctx.translate(x, y); ctx.rotate(n.rot + Math.sin(t * 2 + n.phase) * .15); ctx.scale(sc, sc);
     ctx.globalAlpha = a * .7 * fade;
     ctx.font = `bold ${n.size}px "DejaVu Sans", sans-serif`;
@@ -338,7 +339,7 @@ function drawCouple(t, cx, cy, size, alpha, flip, spinT, danceAmt) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(cx, cy + size * .48 + bob); ctx.rotate(rot);
-  ctx.scale(s * flip * spin, s * (1 + .03 * beatPulse(t)));
+  ctx.scale(s * flip * spin, s * (1 + .015 * beatPulse(t)));
   ctx.shadowColor = 'rgba(0,20,6,.6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
   ctx.drawImage(im, -im.width / 2, -im.height);
   ctx.restore();
@@ -425,7 +426,7 @@ function render(t) {
   const fin = easeInOutCubic(seg(t, 23.6, 24.6));
   ly = lerp(ly, H * .44, fin); ls = lerp(ls, ls * .94, fin);
   // beat pulse
-  const pulse = t > 4.6 ? .035 * beatPulse(t) : 0;
+  const pulse = .035 * beatPulse(t) * seg(t, 4.4, 5.6);
   ls *= 1 + pulse;
   // outro
   ls *= 1 - .25 * easeInOutCubic(outro); la *= 1 - easeInOutCubic(seg(t, 34.8, 35.8));
@@ -458,11 +459,7 @@ function render(t) {
     drawCouple(t, lerp(-300, W * .115, e), H * .64, 380, a, 1, seg(t, 28.0, 28.7), 1);
     drawCouple(t + BEAT / 2, lerp(W + 300, W * .885, e), H * .64, 380, a, -1, seg(t, 28.0, 28.7), 1);
   }
-  drawRain(t, seg(t, 24.6, 25.6) * (1 - seg(t, 33.5, 34.6)) * .85);
 
-  // confetti bursts
-  drawBurst(t, 3.15, BURST1, W / 2, H * .47);
-  drawBurst(t, 24.15, BURST2, W / 2, H * .44);
 
   // flashes & transitions
   flash(Math.pow(1 - seg(t, 2.9, 3.6), 2) * (t > 2.9 ? .85 : 0));
