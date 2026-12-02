@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Passinho do Havaizinho – Painel LED</title>
+<style>
+  html,body{margin:0;background:#04220f;overflow:hidden}
+  canvas{display:block;width:100vw;height:auto;max-height:100vh;object-fit:contain}
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="970"></canvas>
+<script>
+// Painel LED 4,75m x 2,40m  →  1920 x 970 px
+const W = 1920, H = 970, DUR = 36, BPM = 120, BEAT = 60 / BPM;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+// ---------- assets ----------
+const SRC = { palm: 'assets/logo_palm.png', text: 'assets/logo_text.png', couple: 'assets/couple.png', photo: 'assets/photo_duo.jpg' };
+const IMG = {};
+let loaded = 0;
+window.ready = new Promise(res => {
+  for (const k in SRC) {
+    const im = new Image();
+    im.onload = () => { if (++loaded === Object.keys(SRC).length) res(); };
+    im.src = SRC[k]; IMG[k] = im;
+  }
+});
+// logo layer frame (both PNGs share it): 1234 x 915, palm pivot at trunk base
+const LW = 1234, LH = 915, PIVOT = { x: 827, y: 421 };
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOutBack = (t, s = 1.9) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+const easeOutElastic = t => t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - .75) * (2 * Math.PI) / 3) + 1;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// beat envelope: 1 right on the beat, decays fast
+const beatPulse = t => Math.exp(-((t % BEAT) / BEAT) * 5);
+
+const C = {
+  deep: '#03200e', dark: '#07361a', mid: '#0f5e2b', green: '#18913f', bright: '#2fc25a',
+  lime: '#9be84f', yellow: '#ffd21f', cream: '#fff8e1', red: '#e8381a'
+};
+
+// ---------- pre-generated particles ----------
+const R = rng(7);
+const NOTES = Array.from({ length: 22 }, () => ({
+  x: R() * W, speed: 55 + R() * 70, phase: R() * 20, size: 34 + R() * 46, sway: 20 + R() * 40,
+  glyph: ['♪', '♫', '♬', '♩'][Math.floor(R() * 4)], col: [C.cream, C.lime, C.yellow, C.lime, C.cream][Math.floor(R() * 5)], rot: (R() - .5) * .6
+}));
+const DUST = Array.from({ length: 90 }, () => ({ x: R() * W, y: R() * H, r: 1 + R() * 2.6, ph: R() * 6.28, sp: .4 + R() * 1.2 }));
+function makeConfetti(n, seed) {
+  const r = rng(seed);
+  return Array.from({ length: n }, () => ({
+    a: r() * Math.PI * 2, v: 500 + r() * 900, w: 10 + r() * 14, h: 6 + r() * 8, spin: (r() - .5) * 14,
+    col: [C.lime, C.yellow, C.bright, C.cream, C.green, C.red][Math.floor(r() * 6)], drift: (r() - .5) * 2
+  }));
+}
+const BURST1 = makeConfetti(140, 11), BURST2 = makeConfetti(110, 23);
+const RAIN = (() => { const r = rng(99); return Array.from({ length: 120 }, () => ({ x: r() * W, ph: r(), v: 140 + r() * 160, w: 9 + r() * 10, h: 5 + r() * 7, spin: (r() - .5) * 8, col: [C.lime, C.yellow, C.bright, C.cream, C.green][Math.floor(r() * 5)], sway: r() * 6.28 })); })();
+const SPARK = (() => { const r = rng(5); return Array.from({ length: 16 }, () => ({ x: .1 + r() * .8, y: .2 + r() * .7, ph: r() * 3, s: 18 + r() * 26 })); })();
+
+// ---------- background ----------
+function drawBackground(t, g) {
+  // base radial gradient
+  const cx = W / 2, cy = H * .46;
+  const grd = ctx.createRadialGradient(cx, cy, 40, cx, cy, W * .72);
+  grd.addColorStop(0, '#1f9a45'); grd.addColorStop(.38, C.mid); grd.addColorStop(.75, C.dark); grd.addColorStop(1, C.deep);
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+  // photo of the group, low opacity, slow Ken Burns
+  const ph = IMG.photo, k = 1.06 + .06 * (t / DUR);
+  const pw = W * k, phh = pw * ph.height / ph.width;
+  ctx.save();
+  ctx.globalAlpha = .26 * g.photo;
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(ph, (W - pw) / 2 - 30 * (t / DUR), (H - phh) / 2, pw, phh);
+  ctx.restore();
+
+  // rotating sunburst rays
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(t * .08);
+  const n = 24, a = g.rays * (.10 + .05 * beatPulse(t));
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.arc(0, 0, W, (i / n) * Math.PI * 2, ((i + .5) / n) * Math.PI * 2);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(155,232,79,${a})`; ctx.fill();
+  }
+  ctx.restore();
+  // fade the rays out toward edges
+  const v = ctx.createRadialGradient(cx, cy, H * .2, cx, cy, W * .62);
+  v.addColorStop(0, 'rgba(3,32,14,0)'); v.addColorStop(1, 'rgba(3,32,14,.85)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+
+  // floating dust
+  for (const d of DUST) {
+    const tw = .5 + .5 * Math.sin(t * d.sp * 3 + d.ph);
+    const y = (d.y - t * 18 * d.sp + H * 10) % H;
+    ctx.fillStyle = `rgba(220,255,190,${.35 * tw * g.dust})`;
+    ctx.beginPath(); ctx.arc(d.x + Math.sin(t * .5 + d.ph) * 14, y, d.r, 0, 7); ctx.fill();
+  }
+}
+
+// ---------- spotlights ----------
+function drawSpots(t, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const s of [{ x: W * .12, ph: 0 }, { x: W * .88, ph: Math.PI }]) {
+    const ang = Math.sin(t * .9 + s.ph) * .38 + (s.x < W / 2 ? .32 : -.32);
+    ctx.save(); ctx.translate(s.x, -40); ctx.rotate(ang);
+    const len = H * 1.35, wid = 230;
+    const gr = ctx.createLinearGradient(0, 0, 0, len);
+    gr.addColorStop(0, `rgba(200,255,150,${.32 * a})`); gr.addColorStop(1, 'rgba(200,255,150,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(18, 0); ctx.lineTo(wid, len); ctx.lineTo(-wid, len); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- Ponte dos Ingleses (line-art silhouette) ----------
+function bridgeShapes(c) {
+  const fills = [], lines = [];
+  const poly = (pts, fill = true) => { (fill ? fills : lines).push(pts); if (fill) lines.push([...pts, pts[0]]); };
+  const L = (x1, y1, x2, y2) => lines.push([[x1, y1], [x2, y2]]);
+  // deck + lattice railing
+  poly([[20, 498], [1980, 498], [1980, 572], [20, 572]]);
+  L(20, 512, 1980, 512); L(20, 560, 1980, 560);
+  for (let x = 20; x < 1980; x += 70) { L(x, 498, x, 572); L(x, 512, x + 70, 560); L(x + 70, 512, x, 560); }
+  // left pavilion
+  poly([[245, 418], [510, 338], [792, 402], [792, 416], [510, 352], [250, 431]]);
+  L(300, 440, 780, 440);
+  for (const x of [345, 450, 615, 740]) poly([[x - 6, 425], [x + 6, 425], [x + 6, 498], [x - 6, 498]]);
+  // central pavilion
+  poly([[760, 424], [1000, 348], [1200, 356], [1548, 452], [1548, 466], [1200, 370], [1000, 362], [760, 437]]);
+  L(800, 458, 1540, 470);
+  for (const x of [830, 905, 1005, 1095, 1200, 1250, 1330, 1390, 1490]) poly([[x - 5, 445], [x + 5, 445], [x + 5, 498], [x - 5, 498]]);
+  // cupolas / towers
+  const cup = (x0, x1, y0, y1, peak, ext) => {
+    poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+    const m = (x0 + x1) / 2; L(m, y0, m, y1); L(x0 + (x1 - x0) * .25, y0, x0 + (x1 - x0) * .25, y1); L(x0 + (x1 - x0) * .75, y0, x0 + (x1 - x0) * .75, y1);
+    poly([[x0 - ext, y0], [m, peak], [x1 + ext, y0]]); L(m, peak, m, y0);
+  };
+  cup(520, 595, 272, 336, 222, 14);
+  cup(1040, 1150, 252, 360, 210, 26);
+  cup(1390, 1432, 362, 412, 330, 9);
+  cup(1598, 1702, 316, 498, 282, 22);
+  // lamp posts
+  const lamp = (x, top) => {
+    poly([[x - 4, top + 40], [x + 4, top + 40], [x + 4, 498], [x - 4, 498]]);
+    poly([[x - 13, top + 42], [x + 13, top + 42], [x + 9, top + 10], [x - 9, top + 10]]);
+    poly([[x - 21, top + 10], [x, top - 10], [x + 21, top + 10]]);
+  };
+  for (const [x, y] of [[45, 375], [95, 295], [908, 300], [1197, 334], [1530, 360], [1778, 375]]) lamp(x, y);
+  return { fills, lines };
+}
+const BRIDGE = bridgeShapes();
+function drawBridge(t, alpha, reveal) {
+  if (alpha <= 0) return;
+  const s = W / 2000, oy = H - 575 * s - 6;
+  ctx.save();
+  if (reveal < 1) { ctx.beginPath(); ctx.rect(0, 0, W * reveal, H); ctx.clip(); }
+  ctx.translate(0, oy); ctx.scale(s, s);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(235,255,225,.10)';
+  for (const p of BRIDGE.fills) { ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(235,255,225,.75)'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+  for (const p of BRIDGE.lines) { ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); }
+  // lantern glow
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [x, y] of [[45, 375], [95, 295], [908, 300], [1197, 334], [1530, 360], [1778, 375]]) {
+    const fl = .75 + .25 * Math.sin(t * 6 + x);
+    const gg = ctx.createRadialGradient(x, y + 26, 0, x, y + 26, 70);
+    gg.addColorStop(0, `rgba(255,230,140,${.55 * fl})`); gg.addColorStop(1, 'rgba(255,230,140,0)');
+    ctx.fillStyle = gg; ctx.fillRect(x - 70, y - 44, 140, 140);
+  }
+  ctx.restore();
+  // edge reveal sparkle
+  if (reveal > 0 && reveal < 1) {
+    const x = W * reveal, gg = ctx.createRadialGradient(x, H - 140, 0, x, H - 140, 160);
+    gg.addColorStop(0, 'rgba(230,255,180,.8)'); gg.addColorStop(1, 'rgba(230,255,180,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gg; ctx.fillRect(x - 160, H - 300, 320, 320); ctx.restore();
+  }
+}
+
+// ---------- music notes ----------
+function drawNotes(t, a) {
+  if (a <= 0) return;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const n of NOTES) {
+    const travel = H + 200, y = H + 100 - ((t + n.phase) * n.speed) % travel;
+    const x = n.x + Math.sin((t + n.phase) * 1.3) * n.sway;
+    const fade = clamp((H + 100 - y) / 200) * clamp((y + 80) / 260);
+    const sc = 1 + .18 * beatPulse(t);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(n.rot + Math.sin(t * 2 + n.phase) * .15); ctx.scale(sc, sc);
+    ctx.globalAlpha = a * .7 * fade;
+    ctx.font = `bold ${n.size}px "DejaVu Sans", sans-serif`;
+    ctx.shadowColor = 'rgba(155,232,79,.8)'; ctx.shadowBlur = 14;
+    ctx.fillStyle = n.col; ctx.fillText(n.glyph, 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- equalizer ----------
+function drawEQ(t, a, cx, baseY, width, maxH, bars, mirror) {
+  if (a <= 0) return;
+  const bw = width / bars;
+  ctx.save(); ctx.globalAlpha = a;
+  for (let i = 0; i < bars; i++) {
+    const f = i / (bars - 1);
+    const env = Math.sin(f * Math.PI) * .7 + .3;
+    const h = maxH * env * (.25 + .75 * Math.abs(Math.sin(t * (3 + (i % 5)) + i * 1.7)) * (.6 + .4 * beatPulse(t)));
+    const x = cx - width / 2 + i * bw;
+    const gr = ctx.createLinearGradient(0, baseY - h, 0, baseY);
+    gr.addColorStop(0, C.yellow); gr.addColorStop(.45, C.lime); gr.addColorStop(1, C.green);
+    ctx.fillStyle = gr;
+    roundRect(x + bw * .18, baseY - h, bw * .64, h, bw * .3); ctx.fill();
+    if (mirror) { ctx.globalAlpha = a * .25; roundRect(x + bw * .18, baseY + 6, bw * .64, h * .45, bw * .3); ctx.fill(); ctx.globalAlpha = a; }
+  }
+  ctx.restore();
+}
+function roundRect(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+// ---------- sound rings ----------
+function drawRings(t, a, cx, cy, base) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) {
+    const p = ((t / BEAT) + i / 4) % 1;
+    ctx.strokeStyle = `rgba(155,232,79,${a * .55 * (1 - p)})`;
+    ctx.lineWidth = 10 * (1 - p) + 2;
+    ctx.beginPath(); ctx.arc(cx, cy, base + p * 520, 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ---------- confetti ----------
+function drawBurst(t, t0, parts, cx, cy) {
+  const dt = t - t0; if (dt < 0 || dt > 3.2) return;
+  ctx.save();
+  for (const p of parts) {
+    const v = p.v * Math.exp(-dt * 1.6);
+    const d = p.v / 1.6 * (1 - Math.exp(-dt * 1.6));
+    const x = cx + Math.cos(p.a) * d + p.drift * dt * 40, y = cy + Math.sin(p.a) * d + 260 * dt * dt;
+    ctx.globalAlpha = clamp(1 - (dt - 2.2)) ;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(p.spin * dt); ctx.scale(1, Math.cos(dt * 9 + p.a));
+    ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+  }
+  ctx.restore();
+}
+function drawRain(t, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  for (const p of RAIN) {
+    const y = ((t * p.v + p.ph * (H + 100)) % (H + 100)) - 50;
+    const x = p.x + Math.sin(t * 1.5 + p.sway) * 30;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * p.spin); ctx.scale(1, Math.cos(t * 6 + p.sway));
+    ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- logo ----------
+const LC = document.createElement('canvas'); LC.width = LW; LC.height = LH;
+const lctx = LC.getContext('2d');
+function composeLogo(t, palmGrow, palmAngle, shine) {
+  lctx.clearRect(0, 0, LW, LH);
+  // palm (behind text), grows from trunk base and sways
+  if (palmGrow > 0) {
+    lctx.save();
+    lctx.translate(PIVOT.x, PIVOT.y); lctx.rotate(palmAngle); lctx.scale(palmGrow, palmGrow);
+    lctx.drawImage(IMG.palm, -PIVOT.x, -PIVOT.y);
+    lctx.restore();
+  }
+  lctx.drawImage(IMG.text, 0, 0);
+  // specular shine band
+  if (shine > 0 && shine < 1) {
+    lctx.save(); lctx.globalCompositeOperation = 'source-atop';
+    const x = lerp(-400, LW + 400, shine);
+    const gr = lctx.createLinearGradient(x - 160, 0, x + 160, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,240,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    lctx.setTransform(1, 0, -.35, 1, 0, 0);
+    lctx.fillStyle = gr; lctx.fillRect(-LH, 0, LW + 2 * LH, LH);
+    lctx.restore();
+  }
+}
+function drawLogo(t, cx, cy, scale, rot, alpha, glow) {
+  if (alpha <= 0 || scale <= 0) return;
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(scale, scale);
+  ctx.globalAlpha = alpha;
+  // soft glow halo behind the logo
+  const hg = ctx.createRadialGradient(0, 60, 50, 0, 60, 760);
+  hg.addColorStop(0, `rgba(190,255,120,${.38 * glow})`); hg.addColorStop(1, 'rgba(190,255,120,0)');
+  ctx.fillStyle = hg; ctx.fillRect(-900, -700, 1800, 1500);
+  // drop shadow for depth
+  ctx.shadowColor = 'rgba(0,25,8,.75)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 22;
+  ctx.drawImage(LC, -LW / 2, -LH / 2);
+  ctx.restore();
+}
+function drawSparkles(t, cx, cy, scale, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const s of SPARK) {
+    const p = ((t + s.ph) % 1.6) / 1.6;
+    const k = Math.sin(p * Math.PI);
+    if (k <= 0) continue;
+    const x = cx + (s.x - .5) * LW * scale, y = cy + (s.y - .5) * LH * scale;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * 1.5 + s.ph); ctx.scale(k, k);
+    ctx.fillStyle = `rgba(255,255,220,${a * .7})`;
+    star4(s.s * .8); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+}
+function star4(r) { ctx.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .18 : r, an = i * Math.PI / 4; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); }
+
+// ---------- couple ----------
+function drawCouple(t, cx, cy, size, alpha, flip, spinT, danceAmt) {
+  if (alpha <= 0) return;
+  const im = IMG.couple, s = size / im.height;
+  const bob = -Math.abs(Math.sin(t * Math.PI / BEAT)) * 16 * danceAmt;
+  const rot = Math.sin(t * Math.PI / BEAT / 2) * .09 * danceAmt;
+  // spin (forró turn): scaleX goes 1 → -1 → 1
+  const spin = spinT > 0 && spinT < 1 ? Math.cos(easeInOutCubic(spinT) * Math.PI * 2) : 1;
+  // floor shadow
+  ctx.save(); ctx.globalAlpha = alpha * .45;
+  ctx.fillStyle = '#021a0a';
+  ctx.beginPath(); ctx.ellipse(cx, cy + size * .465, size * .34 * (1 + bob / 200), size * .05, 0, 0, 7); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy + size * .48 + bob); ctx.rotate(rot);
+  ctx.scale(s * flip * spin, s * (1 + .03 * beatPulse(t)));
+  ctx.shadowColor = 'rgba(0,20,6,.6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
+  ctx.drawImage(im, -im.width / 2, -im.height);
+  ctx.restore();
+}
+function drawHearts(t, cx, cy, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < 7; i++) {
+    const p = ((t * .45) + i / 7) % 1;
+    const x = cx + Math.sin(i * 2.3 + t * 2) * 140 + (i - 3) * 30, y = cy - p * 360;
+    ctx.globalAlpha = a * Math.sin(p * Math.PI) * .9;
+    ctx.font = `bold ${36 + (i % 3) * 14}px "DejaVu Sans", sans-serif`;
+    ctx.fillStyle = i % 2 ? C.lime : C.yellow;
+    ctx.shadowColor = 'rgba(0,30,10,.5)'; ctx.shadowBlur = 8;
+    ctx.fillText(i % 3 === 0 ? '♥' : (i % 3 === 1 ? '♪' : '♫'), x, y);
+  }
+  ctx.restore();
+}
+
+// ---------- flash / wipes ----------
+function flash(a, col = '255,255,230') { if (a <= 0) return; ctx.fillStyle = `rgba(${col},${a})`; ctx.fillRect(0, 0, W, H); }
+function stripeWipe(p) { // green diagonal stripes sweeping across (transition)
+  if (p <= 0 || p >= 1) return;
+  ctx.save();
+  const cols = [C.bright, C.green, C.lime, C.mid];
+  for (let i = 0; i < 4; i++) {
+    const q = clamp(p * 1.6 - i * .2);
+    const x = lerp(-W * .9, W * 1.9, easeInOutCubic(q));
+    ctx.fillStyle = cols[i];
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 380, 0); ctx.lineTo(x + 380 - 420, H); ctx.lineTo(x - 420, H); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// =====================================================
+//  TIMELINE (36 s)
+//  0.0–3.0  intro: ponte se desenha, EQ, notas, anéis
+//  3.0–4.8  entrada da logo (pop + palmeira crescendo + confete)
+//  4.8–15   logo em destaque (pulso no beat, brilho, palmeira balançando)
+//  15–23    logo à esquerda + casal dançando à direita
+//  23–24.4  transição listrada → final
+//  24.4–34  final: logo central + casais dos dois lados + chuva de confete
+//  34–36    saída suave (volta ao quadro inicial → loop perfeito)
+// =====================================================
+function render(t) {
+  t = ((t % DUR) + DUR) % DUR;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+
+  const outro = seg(t, 34.6, 35.9);                 // 0→1 at the very end
+  const intro = seg(t, 0, 1.2);
+  const live = easeInOutCubic(intro) * (1 - easeInOutCubic(outro));
+
+  drawBackground(t, { photo: lerp(.55, 1, live), rays: live, dust: live });
+  drawSpots(t, seg(t, 4.5, 6) * (1 - seg(t, 33.5, 35)));
+
+  // bridge
+  const bridgeReveal = easeInOutCubic(seg(t, .3, 3.0));
+  let bridgeA = .42;
+  if (t > 15 && t < 23.5) bridgeA = lerp(.42, .62, seg(t, 15, 16) * (1 - seg(t, 22.5, 23.5)));
+  if (t > 24.4) bridgeA = .5;
+  drawBridge(t, bridgeA * (1 - outro), bridgeReveal);
+
+  // EQ: big in intro, small strip afterward
+  const eqBig = seg(t, .4, 1.4) * (1 - seg(t, 2.6, 3.2));
+  drawEQ(t, eqBig, W / 2, H * .62, 900, 300, 28, true);
+  const eqSmall = seg(t, 4.5, 5.5) * (1 - outro) * .55;
+  drawEQ(t, eqSmall, 260, H - 4, 420, 70, 14, false);
+  drawEQ(t, eqSmall, W - 260, H - 4, 420, 70, 14, false);
+
+  drawNotes(t, seg(t, .5, 2) * (1 - outro));
+  drawRings(t, seg(t, .2, 1) * (1 - seg(t, 2.6, 3.1)), W / 2, H * .45, 80);
+
+  // ---- logo placement ----
+  let lx = W / 2, ly = H * .47, ls = .80, lrot = 0, la = 1;
+  const enter = seg(t, 3.0, 4.3);
+  if (t < 3) la = 0;
+  ls *= easeOutBack(enter, 2.2);
+  lrot = (1 - easeOutCubic(enter)) * -.25;
+  // move left for couple scene
+  const toLeft = easeInOutCubic(seg(t, 15, 16.2)) * (1 - easeInOutCubic(seg(t, 23, 24.2)));
+  lx = lerp(lx, W * .37, toLeft); ls = lerp(ls, ls * .86, toLeft);
+  // final: a touch higher to make room for couples
+  const fin = easeInOutCubic(seg(t, 23.6, 24.6));
+  ly = lerp(ly, H * .44, fin); ls = lerp(ls, ls * .94, fin);
+  // beat pulse
+  const pulse = t > 4.6 ? .035 * beatPulse(t) : 0;
+  ls *= 1 + pulse;
+  // outro
+  ls *= 1 - .25 * easeInOutCubic(outro); la *= 1 - easeInOutCubic(seg(t, 34.8, 35.8));
+  lrot += Math.sin(t * .8) * .012 * seg(t, 4.5, 5.5);
+
+  const palmGrow = easeOutElastic(seg(t, 3.5, 5.0));
+  const palmAng = Math.sin(t * Math.PI / BEAT / 2) * .05 * seg(t, 4.6, 5.4);
+  // shine sweeps
+  let shine = 0;
+  for (const s0 of [5.2, 9.0, 12.6, 19.0, 26.0, 30.0, 33.2]) if (t >= s0 && t < s0 + 1.1) shine = (t - s0) / 1.1;
+
+  if (la > 0) {
+    composeLogo(t, palmGrow, palmAng, shine);
+    drawLogo(t, lx, ly, ls, lrot, la, (.7 + .3 * beatPulse(t)) * seg(t, 3.2, 4.5));
+    drawSparkles(t, lx, ly, ls, seg(t, 5, 6) * la * (1 - toLeft * .5));
+  }
+
+  // ---- couple scene ----
+  const cIn = seg(t, 15.4, 16.6), cOut = seg(t, 22.8, 23.6);
+  if (t > 15.4 && t < 23.6) {
+    const e = easeOutBack(cIn, 1.4);
+    const cx = lerp(W + 400, W * .76, e) + Math.sin(t * Math.PI / BEAT / 4) * 30;
+    drawHearts(t, cx, H * .32, cIn * (1 - cOut));
+    drawCouple(t, cx, H * .52, 600, 1 - cOut, 1, seg(t, 19.3, 20.0), cIn);
+  }
+  // ---- finale: two couples flanking the logo ----
+  const fIn = seg(t, 24.0, 25.2), fOut = seg(t, 33.8, 34.8);
+  if (t > 24 && t < 35) {
+    const e = easeOutBack(fIn, 1.5), a = clamp(fIn * 2) * (1 - fOut);
+    drawCouple(t, lerp(-300, W * .115, e), H * .64, 380, a, 1, seg(t, 28.0, 28.7), 1);
+    drawCouple(t + BEAT / 2, lerp(W + 300, W * .885, e), H * .64, 380, a, -1, seg(t, 28.0, 28.7), 1);
+  }
+  drawRain(t, seg(t, 24.6, 25.6) * (1 - seg(t, 33.5, 34.6)) * .85);
+
+  // confetti bursts
+  drawBurst(t, 3.15, BURST1, W / 2, H * .47);
+  drawBurst(t, 24.15, BURST2, W / 2, H * .44);
+
+  // flashes & transitions
+  flash(Math.pow(1 - seg(t, 2.9, 3.6), 2) * (t > 2.9 ? .85 : 0));
+  stripeWipe(seg(t, 22.9, 24.3));
+
+  // subtle LED-friendly vignette
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, W * .65);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(1,18,7,.45)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+}
+window.render = render;
+window.DUR = DUR;
+
+// live playback when opened in a browser (?t=12 to freeze on a frame)
+window.ready.then(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.has('t')) { render(parseFloat(q.get('t'))); return; }
+  if (q.has('render')) return; // driven by the export script
+  const t0 = performance.now();
+  const loop = now => { render(((now - t0) / 1000) % DUR); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
