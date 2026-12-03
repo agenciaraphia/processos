@@ -9,7 +9,8 @@ import base64, pathlib, sys
 here = pathlib.Path(__file__).resolve().parent
 src = (here / "src" / "app.html").read_text(encoding="utf-8")
 b64 = base64.b64encode((here / "src" / "modelo.docx").read_bytes()).decode()
-frag = src.replace("__TEMPLATE_B64__", b64)
+b64_2 = base64.b64encode((here / "src" / "modelo2.docx").read_bytes()).decode()
+frag = src.replace("__TEMPLATE_B64__", b64).replace("__TEMPLATE2_B64__", b64_2)
 
 # Na versão do site, a biblioteca JSZip vai embutida: a página funciona sem depender de CDN.
 site = frag

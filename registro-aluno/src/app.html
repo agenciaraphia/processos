@@ -178,10 +178,19 @@ textarea::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px
   padding-right: max(18px, env(safe-area-inset-right, 0px));
   padding-block: 0 130px;
 }
+.modelos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 900px; margin: 4px auto 14px; }
+.aba { border: 2px solid var(--line); background: var(--card); border-radius: 22px; padding: 12px 16px; text-align: left; display: grid; gap: 2px; box-shadow: var(--shadow-sm); transition: all .25s var(--ease); min-width: 0; }
+.aba b { font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+.aba small { color: var(--muted); font-weight: 700; font-size: .82rem; }
+.aba:hover { border-color: color-mix(in srgb, var(--sky) 45%, var(--line)); }
+.aba[aria-selected="true"] { background: var(--sky); border-color: var(--sky); color: #FFFFFF; transform: translateY(-2px); }
+.aba[aria-selected="true"] small { color: rgba(255,255,255,.92); }
+.aba[data-modelo="2"][aria-selected="true"] { background: var(--tangerine); border-color: var(--tangerine); }
+#app[data-modelo="2"] .so-m1, #app:not([data-modelo="2"]) .so-m2 { display: none !important; }
 .progress {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
   background: var(--card); border-radius: 999px; padding: 10px; box-shadow: var(--shadow);
-  margin: 4px auto 34px; max-width: 900px;
+  margin: 0 auto 34px; max-width: 900px;
 }
 .pstep { display: flex; align-items: center; gap: 10px; border: 0; background: none; border-radius: 999px; padding: 6px 10px 6px 6px; text-align: left; min-width: 0; transition: background-color .2s; }
 .pstep:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
@@ -528,6 +537,10 @@ textarea.big:focus { outline: none; border-color: var(--sky); background: var(--
 </header>
 
 <main class="wrap" id="app">
+  <div class="modelos" role="tablist" aria-label="Modelo do relatório">
+    <button class="aba" role="tab" type="button" data-modelo="1" aria-selected="true"><b>Modelo 01</b><small>Viva Criança</small></button>
+    <button class="aba" role="tab" type="button" data-modelo="2" aria-selected="false"><b>Modelo 02</b><small>Outra escola · com nome da escola</small></button>
+  </div>
   <nav class="progress" aria-label="Seu progresso">
     <button class="pstep" type="button" data-go="c1"><span class="pnum"><span>1</span><svg><use href="#i-check"/></svg></span><span class="ptxt"><b>Dados</b><small id="ps-1">Falta o nome</small></span></button>
     <button class="pstep" type="button" data-go="c2"><span class="pnum"><span>2</span><svg><use href="#i-check"/></svg></span><span class="ptxt"><b>Falar</b><small id="ps-2">Toque no microfone</small></span></button>
@@ -546,6 +559,11 @@ textarea.big:focus { outline: none; border-color: var(--sky); background: var(--
         </div>
         <div class="card-body">
           <div class="grid">
+            <div class="f full so-m2">
+              <label for="f-escola2">Nome da escola/CEDI</label>
+              <div class="inp"><input id="f-escola2" data-f="escola2" autocomplete="off" placeholder="Digite o nome da escola"><button class="mini-mic" type="button" data-mic="f-escola2" aria-label="Ditar o nome da escola"></button></div>
+              <span class="hint">Fica guardado para os próximos alunos do Modelo 02.</span>
+            </div>
             <div class="f full">
               <label for="f-nome">Nome do(a) aluno(a)</label>
               <div class="inp"><input id="f-nome" data-f="nome" autocomplete="off" placeholder="Ex.: Maria Clara Sousa Lima"><button class="mini-mic" type="button" data-mic="f-nome" aria-label="Ditar o nome"></button></div>
@@ -577,11 +595,11 @@ textarea.big:focus { outline: none; border-color: var(--sky); background: var(--
                 <button type="button" class="pill" data-pill="nee" data-v="Não" aria-pressed="false"><span class="dot"></span>Não</button>
               </div>
             </div>
-            <div class="f full" id="wrap-tipo" hidden>
+            <div class="f full so-m1" id="wrap-tipo" hidden>
               <label for="f-neeTipo">Tipo de NEE</label>
               <div class="inp"><input id="f-neeTipo" data-f="neeTipo" autocomplete="off" placeholder="Ex.: TEA, TDAH, deficiência auditiva"><button class="mini-mic" type="button" data-mic="f-neeTipo" aria-label="Ditar o tipo"></button></div>
             </div>
-            <div class="f full">
+            <div class="f full so-m1">
               <label for="f-ingresso">Ingresso nesta escola</label>
               <div class="inp"><input id="f-ingresso" data-f="ingresso" autocomplete="off" placeholder="Ex.: 02/2025"><button class="mini-mic" type="button" data-mic="f-ingresso" aria-label="Ditar o ingresso"></button></div>
             </div>
@@ -593,7 +611,11 @@ textarea.big:focus { outline: none; border-color: var(--sky); background: var(--
               <label for="f-mae">Nome da mãe</label>
               <div class="inp"><input id="f-mae" data-f="mae" autocomplete="off"><button class="mini-mic" type="button" data-mic="f-mae" aria-label="Ditar o nome da mãe"></button></div>
             </div>
-            <div class="f full">
+            <div class="f full so-m2">
+              <label for="f-resp">Responsável</label>
+              <div class="inp"><input id="f-resp" data-f="responsavel" autocomplete="off"><button class="mini-mic" type="button" data-mic="f-resp" aria-label="Ditar o nome do responsável"></button></div>
+            </div>
+            <div class="f full so-m1">
               <label for="f-tel">Contato</label>
               <div class="inp">
                 <span class="prefix">(<input id="f-ddd" data-f="ddd" inputmode="numeric" maxlength="2" aria-label="DDD">)</span>
@@ -601,9 +623,9 @@ textarea.big:focus { outline: none; border-color: var(--sky); background: var(--
               </div>
             </div>
             <details class="more">
-              <summary>Escola e ano do registro</summary>
+              <summary><span class="so-m1">Escola e ano do registro</span><span class="so-m2">Ano do registro</span></summary>
               <div class="grid">
-                <div class="f">
+                <div class="f so-m1">
                   <label for="f-escola">Nome da escola/CEDI</label>
                   <div class="inp"><input id="f-escola" data-f="escola" class="nomic"></div>
                 </div>
@@ -708,7 +730,7 @@ textarea.big:focus { outline: none; border-color: var(--sky); background: var(--
         <div class="sheet-viewport" id="viewport">
           <div class="sheet" id="sheet">
             <img class="sheet-head" id="sheet-head" alt="Cabeçalho do modelo" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==">
-            <div class="sheet-body">
+            <div class="sheet-body so-m1">
               <div class="c"><b id="p-titulo">REGISTRO INDIVIDUAL DO ALUNO</b></div>
               <div class="ln">&nbsp;</div>
               <div class="ln"><b>NOME DA ESCOLA/CEDI:</b> <span class="v" id="p-escola"></span></div>
@@ -723,6 +745,22 @@ textarea.big:focus { outline: none; border-color: var(--sky); background: var(--
                 <div><b>Professor(a):</b> ______________________________________________________________ <b>Data:</b>____/____/_____</div>
                 <div><b>Coordenador(a):</b>___________________________________________________________ <b>Data:</b>____/____/_____</div>
                 <div><b>Responsável:</b>______________________________________________________________ <b>Data:</b> ____/____/_____</div>
+              </div>
+            </div>
+            <div class="sheet-body so-m2">
+              <div class="c"><b id="q-titulo">REGISTRO INDIVIDUAL DO ALUNO</b></div>
+              <div class="ln">&nbsp;</div>
+              <div class="ln"><b>NOME DA ESCOLA/CEDI:</b> <span class="v" id="q-escola"></span></div>
+              <div class="ln"><b>NOME DO(A) ALUNO(A):</b> <span class="v" id="q-nome"></span></div>
+              <div class="ln"><b>DATA DE NASC.:</b> <span class="v" id="q-nasc"></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <b>IDADE:</b> <span class="v" id="q-idade"></span> <b>SEXO:</b> <span class="v" id="q-sexo"></span> <b>NEE: SIM (<span id="q-sim"></span>) NÃO (<span id="q-nao"></span>)</b></div>
+              <div class="ln"><b>NOME DO PAI:</b> <span class="v" id="q-pai"></span></div>
+              <div class="ln"><b>NOME DA MÃE:</b> <span class="v" id="q-mae"></span></div>
+              <div class="ln"><b>RESPONSÁVEL:</b> <span class="v" id="q-resp"></span></div>
+              <div class="sub">(Histórico do desenvolvimento da criança considerando os aspectos social, emocional, psicomotor e cognitivo)</div>
+              <div class="txt" id="q-texto"></div>
+              <div class="sig">
+                <div><b>Professor(a):</b> ________________________________________________________________ <b>Data:</b>____/____/_____</div>
+                <div><b>Coordenador(a):</b> _____________________________________________________________ <b>Data:</b> ____/____/_____</div>
               </div>
             </div>
           </div>
@@ -793,6 +831,7 @@ textarea.big:focus { outline: none; border-color: var(--sky); background: var(--
 (() => {
 "use strict";
 const TEMPLATE_B64 = "__TEMPLATE_B64__";
+const TEMPLATE2_B64 = "__TEMPLATE2_B64__";
 const DEFAULT_MODEL = "claude-sonnet-5-5";
 const GEMINI_MODEL = "gemini-3.8-flash";
 const keyIsGemini = k => !/^sk-ant/.test(String(k || "").trim());  // Gemini: AIza… ou AQ.…; Claude: sk-ant-…
@@ -806,6 +845,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const K_LIST = "rvc-alunos", K_CUR = "rvc-atual", K_KEY = "rvc-api-key", K_MODEL = "rvc-model", K_SENHA = "rvc-senha", K_ESTILO = "rvc-estilo";
+const K_MODELO = "rvc-modelo", K_ESCOLA2 = "rvc-escola2";
 const estiloAtual = () => (store.get(K_ESTILO, "elaborado") === "fiel" ? "fiel" : "elaborado");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const hasClaude = () => !!(window.claude && typeof window.claude.use === "function");
@@ -815,7 +855,8 @@ function blank(keep) {
     id: uid(), nome: "", nasc: "", idade: "", idadeManual: false, sexo: "", nee: "", neeTipo: "",
     ingresso: "", pai: "", mae: "", ddd: keep?.ddd || "85", tel: "",
     escola: keep?.escola || "VIVA CRIANÇA", ano: keep?.ano || String(new Date().getFullYear()),
-    chamado: "", ditado: "", texto: "", textoAnterior: "", baixado: false, updated: Date.now()
+    chamado: "", ditado: "", texto: "", textoAnterior: "", baixado: false, updated: Date.now(),
+    modelo: keep?.modelo || store.get(K_MODELO, "1"), escola2: store.get(K_ESCOLA2, ""), responsavel: ""
   };
 }
 
@@ -823,7 +864,7 @@ let S = (() => {
   const list = store.get(K_LIST, []);
   const cur = store.get(K_CUR, null);
   const found = Array.isArray(list) ? list.find(a => a.id === cur) : null;
-  return found ? Object.assign(blank(), found) : blank();
+  return found ? Object.assign(blank(), { modelo: "1" }, found) : blank();
 })();
 
 /* ---------------- utilidades ---------------- */
@@ -886,7 +927,13 @@ function setField(f, v, fromUser) {
   persist();
 }
 
+function renderModelo() {
+  const m = S.modelo === "2" ? "2" : "1";
+  $("#app").dataset.modelo = m;
+  $$(".aba").forEach(b => b.setAttribute("aria-selected", String(b.dataset.modelo === m)));
+}
 function renderForm() {
+  renderModelo();
   $$("[data-f]").forEach(el => {
     const f = el.dataset.f;
     if (document.activeElement === el) return;
@@ -937,8 +984,29 @@ function renderProgress() {
   $$(".pstep").forEach((b, i) => { b.classList.toggle("done", steps[i][0]); $("#ps-" + (i + 1)).textContent = steps[i][1]; });
   $("#speech").textContent = V.on ? "Tô ouvindo!" : S.baixado ? "Prontinho!" : S.texto.trim() ? "Ficou lindo!" : n ? "Conta mais!" : "Vamos escrever?";
 }
+function renderPreview2() {
+  const linha = (v, n) => (String(v || "").trim() || "_".repeat(n));
+  $("#q-titulo").textContent = "REGISTRO INDIVIDUAL DO ALUNO " + (S.ano || "");
+  setV("#q-escola", linha(S.escola2, 70));
+  setV("#q-nome", linha(S.nome, 70));
+  setV("#q-nasc", fmtDate(S.nasc) || "___/___/______");
+  setV("#q-idade", S.idade || "_______");
+  setV("#q-sexo", sexoDoc() || "_______");
+  $("#q-sim").textContent = S.nee === "Sim" ? "\u00a0X\u00a0" : "\u00a0\u00a0\u00a0";
+  $("#q-nao").textContent = S.nee === "Não" ? "\u00a0X\u00a0" : "\u00a0\u00a0\u00a0";
+  setV("#q-pai", linha(S.pai, 76));
+  setV("#q-mae", linha(S.mae, 76));
+  setV("#q-resp", linha(S.responsavel, 76));
+  const box = $("#q-texto"); box.textContent = "";
+  const ps = paragraphs(reportText());
+  if (!ps.length) {
+    const p = document.createElement("p"); p.className = "ph";
+    p.textContent = "O texto do relatório vai aparecer aqui."; box.appendChild(p);
+  } else ps.forEach(t => { const p = document.createElement("p"); p.textContent = t; box.appendChild(p); });
+}
 function renderPreview() {
   renderProgress();
+  renderPreview2();
   $("#p-titulo").textContent = "REGISTRO INDIVIDUAL DO ALUNO " + (S.ano || "");
   setV("#p-escola", S.escola);
   setV("#p-nome", S.nome);
@@ -1634,6 +1702,7 @@ function P(runs, o = {}) {
 const CPL = 104;       // caracteres por linha (Calibri 12, largura útil do modelo)
 const BUDGET = 30;     // linhas livres entre o subtítulo e as assinaturas (1 página)
 async function buildDocx() {
+  if (S.modelo === "2") return buildDocx2();
   const zip = await JSZip.loadAsync(TPL);
   const xml = await zip.file("word/document.xml").async("string");
   const head = xml.slice(0, xml.indexOf("<w:body>") + 8);
@@ -1663,6 +1732,45 @@ async function buildDocx() {
   ps.forEach(t => { body += P(R(t), { line: 276, after: 120, firstLine: 709 }); used += Math.ceil((t.length + 8) / CPL) + 0.4; });
   const fill = Math.floor(BUDGET - used);
   for (let i = 0; i < fill; i++) body += P("", { line: 276 });
+  zip.file("word/document.xml", head + body + tail);
+  return zip.generateAsync({ type: "blob", mimeType: DOCX_MIME, compression: "DEFLATE" });
+}
+const TPL2 = b64ToBytes(TEMPLATE2_B64);
+const BUDGET2 = 30;    // linhas livres entre o subtítulo e as assinaturas (Modelo 02)
+async function buildDocx2() {
+  const zip = await JSZip.loadAsync(TPL2);
+  const xml = await zip.file("word/document.xml").async("string");
+  // parágrafo original do modelo, pelo identificador
+  const par = id => { const i = xml.lastIndexOf("<w:p ", xml.indexOf(`w14:paraId="${id}"`)); return xml.slice(i, xml.indexOf("</w:p>", i) + 6); };
+  const head = xml.slice(0, xml.indexOf("<w:body>") + 8);
+  const tail = xml.slice(xml.lastIndexOf("<w:p ", xml.indexOf('w14:paraId="77CD6F2F"')));
+  const box = on => (on ? " X " : "   ");
+  // campo preenchido: rótulo + valor; vazio: a linha original do modelo (com os traços para escrever à mão)
+  const campo = (rotulo, valor, id) => (String(valor || "").trim() ? P(R(rotulo, true) + R(" " + String(valor).trim())) : par(id));
+  let body = "";
+  body += P(R("REGISTRO INDIVIDUAL DO ALUNO " + (S.ano || ""), true), { jc: "center", bold: true });
+  body += P("", { jc: "center", bold: true });
+  body += campo("NOME DA ESCOLA/CEDI:", S.escola2, "153157FF");
+  body += campo("NOME DO(A) ALUNO(A):", S.nome, "355A08F0");
+  body += (S.nasc || S.idade || S.sexo || S.nee)
+    ? P(R("DATA DE NASC.:", true) + R(" " + (fmtDate(S.nasc) || "___/___/______") + "        ") +
+        R("IDADE:", true) + R(" " + (S.idade || "_______") + " ") +
+        R("SEXO:", true) + R(" " + (sexoDoc() || "_______") + " ") +
+        R("NEE: SIM (" + box(S.nee === "Sim") + ") NÃO (" + box(S.nee === "Não") + ")", true))
+    : par("1F268D63");
+  body += campo("NOME DO PAI:", S.pai, "250ACF08");
+  body += campo("NOME DA MÃE:", S.mae, "2AB524FF");
+  body += campo("RESPONSÁVEL:", S.responsavel, "0259223B");
+  body += par("3082F1E0") + par("2A85D9F2") + par("4ADC2923");
+  const ps = paragraphs(reportText());
+  if (!ps.length) {
+    body += ["0B0AF37F", "4C41416C", "5330C619", "2B301C55", "3B0B0016"].map(par).join("");   // linhas para escrever à mão
+  } else {
+    let used = 0;
+    ps.forEach(t => { body += P(R(t), { line: 276, after: 120, firstLine: 709 }); used += Math.ceil((t.length + 8) / CPL) + 0.4; });
+    const fill = Math.floor(BUDGET2 - used);
+    for (let i = 0; i < fill; i++) body += P("", { line: 276 });
+  }
   zip.file("word/document.xml", head + body + tail);
   return zip.generateAsync({ type: "blob", mimeType: DOCX_MIME, compression: "DEFLATE" });
 }
@@ -1723,7 +1831,7 @@ async function restore(file) {
     novos.forEach(a => {
       if (!a || typeof a !== "object" || !a.id) return;
       const ex = porId.get(a.id);
-      if (!ex || (a.updated || 0) > (ex.updated || 0)) { porId.set(a.id, Object.assign(blank(), a)); n++; }
+      if (!ex || (a.updated || 0) > (ex.updated || 0)) { porId.set(a.id, Object.assign(blank(), { modelo: "1" }, a)); n++; }
     });
     const lista = [...porId.values()].sort((a, b) => (b.updated || 0) - (a.updated || 0));
     store.set(K_LIST, lista);
@@ -1742,11 +1850,16 @@ function anchorDownload(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   toast("Documento baixado! Procure em Downloads.");
 }
+const CABECALHOS = {};
 async function loadHeaderImage() {
+  const m = S.modelo === "2" ? "2" : "1";
   try {
-    const zip = await JSZip.loadAsync(TPL);
-    const f = zip.file("word/media/image1.jpg");
-    if (f) { const b = await f.async("blob"); $("#sheet-head").src = URL.createObjectURL(new Blob([b], { type: "image/jpeg" })); }
+    if (!CABECALHOS[m]) {
+      const zip = await JSZip.loadAsync(m === "2" ? TPL2 : TPL);
+      const f = zip.file(/^word\/media\/image1\.(jpe?g|png)$/i)[0];
+      if (f) CABECALHOS[m] = URL.createObjectURL(new Blob([await f.async("blob")], { type: /png$/i.test(f.name) ? "image/png" : "image/jpeg" }));
+    }
+    if (CABECALHOS[m]) $("#sheet-head").src = CABECALHOS[m];
   } catch (e) {}
 }
 
@@ -1767,11 +1880,11 @@ function renderList() {
     const nm = document.createElement("div"); nm.className = "kid-name"; nm.textContent = a.nome || "Sem nome";
     const meta = document.createElement("div"); meta.className = "kid-meta";
     const d = new Date(a.updated || Date.now());
-    meta.textContent = (a.texto ? "Texto pronto · " : a.ditado ? "Ditado iniciado · " : "") + d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    meta.textContent = (a.modelo === "2" ? "Modelo 02 · " : "") + (a.texto ? "Texto pronto · " : a.ditado ? "Ditado iniciado · " : "") + d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     const act = document.createElement("div"); act.className = "kid-actions";
     const open = document.createElement("button"); open.type = "button"; open.className = "btn"; open.textContent = a.id === S.id ? "Aberto agora" : "Abrir";
     open.disabled = a.id === S.id;
-    open.onclick = () => { flushPersist(); S = Object.assign(blank(), a); store.set(K_CUR, S.id); renderForm(); closeDrawer(); toast(`Abrindo ${a.nome || "aluno"}.`); };
+    open.onclick = () => { flushPersist(); S = Object.assign(blank(), { modelo: "1" }, a); store.set(K_CUR, S.id); renderForm(); loadHeaderImage(); closeDrawer(); toast(`Abrindo ${a.nome || "aluno"}.`); };
     const del = document.createElement("button"); del.type = "button"; del.className = "btn btn-danger"; del.textContent = "Excluir";
     let armed = false, t;
     del.onclick = () => {
@@ -1821,6 +1934,7 @@ document.addEventListener("input", e => {
   if (f === "ddd" || f === "ano") { v = v.replace(/\D/g, ""); if (el.value !== v) el.value = v; }
   if (S.baixado && f !== "ddd") S.baixado = false;
   setField(f, v, e.isTrusted);
+  if (f === "escola2") store.set(K_ESCOLA2, v);
   if (f === "nasc" && !S.idadeManual) $("#f-idade").value = S.idade;
   if (f === "nome") $("#f-chamado").placeholder = primeiroNome(S.nome) ? `Se ficar vazio: ${primeiroNome(S.nome)}` : "Primeiro nome ou nome composto. Ex.: Maria Clara";
   if (f === "ditado") { $("#ditado-count").textContent = words(v) + " palavras"; renderAspects(); }
@@ -1860,6 +1974,15 @@ $("#btn-new").addEventListener("click", () => {
   toast("Novo aluno. O anterior ficou salvo em “Meus alunos”.");
 });
 $("#btn-list").addEventListener("click", openDrawer);
+$$(".aba").forEach(b => b.addEventListener("click", () => {
+  const m = b.dataset.modelo;
+  if (S.modelo === m) return;
+  S.modelo = m; store.set(K_MODELO, m);
+  if (m === "2" && !S.escola2) S.escola2 = store.get(K_ESCOLA2, "");
+  persist(); renderForm(); loadHeaderImage();
+  toast(m === "2" ? "Modelo 02 escolhido. Preencha o nome da escola no passo 1." : "Modelo 01 (Viva Criança) escolhido.");
+  if (m === "2" && !S.escola2) setTimeout(() => $("#f-escola2").focus({ preventScroll: true }), 50);
+}));
 function renderEstilo() { $$("[data-estilo]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.estilo === estiloAtual()))); }
 $$("[data-estilo]").forEach(b => b.addEventListener("click", () => { store.set(K_ESTILO, b.dataset.estilo); renderEstilo(); }));
 renderEstilo();
