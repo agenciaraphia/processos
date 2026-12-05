@@ -7,10 +7,11 @@ var RETRO = (function () {
   var W = 1080, H = 1920;
   var CFG = {
     year: 2026,
-    handle: '@raphialab',            // @ do Instagram que aparece nos cards
+    handle: '@raphia.ag',            // @ do Instagram que aparece nos cards
     site: 'APROVA RAPHIA',           // texto do rodape do card final
     brand: 'Raphia',
     slideMs: 6500,
+    shareMs: 8500,
     showFrom: '2026-12-01',          // banner aparece a partir de
     showUntil: '2027-01-31'          // ate
   };
@@ -131,15 +132,15 @@ var RETRO = (function () {
       var p2 = seg(t, .5, 1.6, eb); ctx.scale(.6 + .4 * p2, .6 + .4 * p2); ctx.globalAlpha = seg(t, .5, 1.2);
       F(ctx, '800', 330, FD); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = gradText(ctx, -300, 0, 300, 0); ctx.fillText(String(CFG.year), 0, 0);
       ctx.restore(); ctx.textBaseline = 'alphabetic';
-      fx(ctx, seg(t, .3, 1.1), 40, function () { ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; F(ctx, '800', 112, FD); ctx.fillText('Aperte os cintos,', 86, 400); });
-      fx(ctx, seg(t, .6, 1.4), 40, function () { ctx.fillStyle = gradText(ctx, 90, 0, 990, 0); ctx.textAlign = 'left'; fit(ctx, D.first + '.', 900, 112, '800'); ctx.fillText(D.first + '.', 86, 520); });
-      fx(ctx, seg(t, 1.1, 1.9), 30, function () { ctx.fillStyle = COL.dim; F(ctx, '600', 42, FB); para(ctx, 'Sua retrospectiva ' + CFG.year + ' com a Raphia está pronta. Bora relembrar tudo que a gente construiu junto?', 90, 640, 860, 58); });
+      fx(ctx, seg(t, .3, 1.1), 40, function () { ctx.fillStyle = gradText(ctx, 90, 0, 990, 0); ctx.textAlign = 'left'; fit(ctx, D.first + ',', 900, 116, '800'); ctx.fillText(D.first + ',', 86, 390); });
+      fx(ctx, seg(t, .6, 1.4), 40, function () { ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; F(ctx, '800', 96, FD); para(ctx, 'seu ' + CFG.year + ' passou por aqui.', 86, 505, 900, 104); });
+      fx(ctx, seg(t, 1.1, 1.9), 30, function () { ctx.fillStyle = COL.dim; F(ctx, '600', 42, FB); para(ctx, 'Cada ideia, cada ajuste, cada aprovação. Bora rever os bastidores do seu ano?', 90, 760, 860, 58); });
       grain(ctx); chrome(ctx, false);
     } };
   }
 
   function S_total() {
-    return { key: 'total', light: true, share: true, nudge: 'Esse número merece ir pros seus stories', draw: function (ctx, t, T, D) {
+    return { key: 'total', light: true, share: true, nudge: 'Esse número merece um story', draw: function (ctx, t, T, D) {
       bgSolid(ctx, COL.pink); glow(ctx, 980, 1700, 900, RGB.violet, .55); glow(ctx, 80, 200, 600, '255,217,236', .35);
       fx(ctx, seg(t, .1, .8), 30, function () { ctx.fillStyle = COL.void; ctx.textAlign = 'left'; F(ctx, '800', 70, FD); para(ctx, 'Juntos, a gente colocou no mundo', 90, 330, 880, 82); });
       var n = Math.round(D.total * seg(t, .5, 2.2)); var txt = fmt(n), full = fmt(D.total);
@@ -154,7 +155,7 @@ var RETRO = (function () {
   }
 
   function S_rank() {
-    return { key: 'rank', light: false, share: true, nudge: 'Pódio assim tem que ir pros stories', draw: function (ctx, t, T, D) {
+    return { key: 'rank', light: false, share: true, nudge: 'Pódio assim vai pros stories!', draw: function (ctx, t, T, D) {
       bgSolid(ctx, COL.violet); glow(ctx, 540, 1500, 900, RGB.pink, .45); glow(ctx, 100, 300, 700, RGB.cyan, .18);
       if (D.rank <= 3) {
         eyebrow(ctx, 'RANKING RAPHIA ' + CFG.year, 300, false);
@@ -188,7 +189,7 @@ var RETRO = (function () {
   }
 
   function S_format() {
-    return { key: 'format', light: true, share: true, nudge: 'Mostra pro mundo qual é o seu formato', draw: function (ctx, t, T, D) {
+    return { key: 'format', light: true, share: true, nudge: 'Mostra seu formato pro mundo', draw: function (ctx, t, T, D) {
       bgSolid(ctx, COL.cyan); glow(ctx, 900, 400, 700, '255,255,255', .35); glow(ctx, 100, 1700, 800, RGB.violet, .25);
       var f = D.fav;
       eyebrow(ctx, 'SEU FORMATO DO ANO', 300, true);
@@ -244,7 +245,7 @@ var RETRO = (function () {
   }
 
   function S_engage() {
-    return { key: 'engage', light: false, share: true, nudge: 'Top ' + 'engajamento! Esse é pra postar', draw: function (ctx, t, T, D) {
+    return { key: 'engage', light: false, share: true, nudge: 'Top engajamento! Posta aí', draw: function (ctx, t, T, D) {
       var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, COL.pink); g.addColorStop(1, COL.vdark); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.save(); ctx.translate(540, 980); ctx.rotate(T * .1); ctx.globalAlpha = seg(t, 0, .8);
       for (var k = 0; k < 28; k++) { ctx.rotate(Math.PI * 2 / 28); ctx.fillStyle = 'rgba(255,255,255,' + (k % 2 ? .07 : .0) + ')'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-70, -1200); ctx.lineTo(70, -1200); ctx.closePath(); ctx.fill(); }
@@ -260,7 +261,7 @@ var RETRO = (function () {
   }
 
   function S_month() {
-    return { key: 'month', light: false, share: true, nudge: 'Que mês, hein? Compartilha', draw: function (ctx, t, T, D) {
+    return { key: 'month', light: false, share: true, nudge: 'Que mês! Compartilha', draw: function (ctx, t, T, D) {
       bgAurora(ctx, T, [RGB.cyan, RGB.violet, RGB.pink]);
       eyebrow(ctx, 'MÊS MAIS INTENSO', 300, false);
       fx(ctx, seg(t, .1, .8), 30, function () { ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; F(ctx, '700', 62, FD); ctx.fillText('Seu mês mais movimentado foi', 90, 420); });
@@ -279,7 +280,7 @@ var RETRO = (function () {
   }
 
   function S_hour() {
-    return { key: 'hour', light: null, share: true, nudge: 'Marca a ' + CFG.handle + ' nos stories', draw: function (ctx, t, T, D) {
+    return { key: 'hour', light: null, share: true, nudge: 'Posta e marca a ' + CFG.handle, draw: function (ctx, t, T, D) {
       var b = D.hourBucket, light = b.key !== 'noite'; this.light = light;
       var ink = light ? COL.void : '#fff';
       if (b.key === 'manha') { bgSolid(ctx, COL.mint); glow(ctx, 540, 760, 700, '255,255,255', .6); }
@@ -324,16 +325,16 @@ var RETRO = (function () {
   }
 
   function S_published() {
-    return { key: 'published', light: false, share: true, nudge: 'Compartilha e mostra seu ano no feed', draw: function (ctx, t, T, D) {
+    return { key: 'published', light: false, share: true, nudge: 'Mostra seu ano no ar', draw: function (ctx, t, T, D) {
       bgAurora(ctx, T, [RGB.cyan, RGB.pink, RGB.violet]);
       eyebrow(ctx, 'NO AR', 300, false);
       fx(ctx, seg(t, .1, .9), 50, function () { var v = fmt(D.published * seg(t, .1, 1.6)); var s = fit(ctx, fmt(D.published), 520, 260, '800'); ctx.fillStyle = COL.cyan; ctx.textAlign = 'left'; ctx.fillText(v, 86, 360 + s * .9); });
       fx(ctx, seg(t, .5, 1.2), 30, function () { ctx.fillStyle = '#fff'; F(ctx, '800', 64, FD); ctx.fillText(D.published === 1 ? 'post foi ao ar' : 'posts foram ao ar', 90, 720); F(ctx, '600', 42, FB); ctx.fillStyle = COL.dim; ctx.fillText('e chegaram no feed de muita gente.', 90, 790); });
-      var px = 250, py = 870, pw = 580, ph = 820;
+      var px = 250, py = 870, pw = 580, ph = 740;
       ctx.save(); ctx.globalAlpha = seg(t, .4, 1.0); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 4; rr(ctx, px, py, pw, ph + 60, 64); ctx.fill(); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,.2)'; rr(ctx, px + 230, py + 24, 120, 14, 7); ctx.fill(); ctx.restore();
-      var n = Math.min(15, Math.max(3, D.published)), ts = 168, gap = 8, gx = px + (pw - (3 * ts + 2 * gap)) / 2, gy = py + 80, cols = [COL.pink, COL.violet, COL.cyan];
-      for (var i = 0; i < 15; i++) {
+      var n = Math.min(12, Math.max(3, D.published)), ts = 168, gap = 8, gx = px + (pw - (3 * ts + 2 * gap)) / 2, gy = py + 80, cols = [COL.pink, COL.violet, COL.cyan];
+      for (var i = 0; i < 12; i++) {
         var r = Math.floor(i / 3), c = i % 3, q = i < n ? seg(t, .8 + i * .1, 1.2 + i * .1, eb) : 0; var x = gx + c * (ts + gap), y = gy + r * (ts + gap);
         ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x, y, ts, ts);
         if (q > 0) { ctx.save(); ctx.translate(x + ts / 2, y + ts / 2); ctx.scale(q, q); var g = ctx.createLinearGradient(-ts / 2, -ts / 2, ts / 2, ts / 2); g.addColorStop(0, cols[i % 3]); g.addColorStop(1, cols[(i + 1) % 3]); ctx.fillStyle = g; ctx.globalAlpha = .85; ctx.fillRect(-ts / 2, -ts / 2, ts, ts); ctx.restore(); }
@@ -343,7 +344,7 @@ var RETRO = (function () {
   }
 
   function S_persona() {
-    return { key: 'persona', light: null, share: true, nudge: 'Seu perfil Raphia merece um story', draw: function (ctx, t, T, D) {
+    return { key: 'persona', light: null, share: true, nudge: 'Seu perfil merece um story', draw: function (ctx, t, T, D) {
       var P = D.persona, light = P.ink === COL.void; this.light = light;
       bgSolid(ctx, P.bg); glow(ctx, 540, 820, 800, light ? '255,255,255' : RGB.pink, light ? .45 : .3);
       eyebrow(ctx, 'SEU PERFIL RAPHIA ' + CFG.year, 300, light, 'center');
@@ -386,147 +387,196 @@ var RETRO = (function () {
   function drawCover(ctx, o, x, y, w, h) { var im = o.img || o, c = cropRect(im, w, h, o.fx, o.fy, o.z); ctx.drawImage(im, c.sx, c.sy, c.sw, c.sh, x, y, w, h); }
   /* desfoque compativel com Safari: reduz e amplia */
   function drawBlurred(ctx, o, x, y, w, h) { var t = document.createElement('canvas'); t.width = 18; t.height = Math.round(18 * h / w); drawCover(t.getContext('2d'), o, 0, 0, t.width, t.height); ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(t, x, y, w, h); ctx.restore(); }
-  function S_card() {
-    return { key: 'card', light: null, share: true, nudge: 'Seu card do ano está pronto. Posta nos stories!', draw: function (ctx, t, T, D) {
-      var V = D.card, light = V.light; this.light = light;
-      var bg = light ? COL.paper : '#1A1B22', ink = light ? COL.void : '#fff', sub = light ? 'rgba(6,7,13,.6)' : 'rgba(255,255,255,.6)';
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      var a = seg(t, 0, .6);
-      // moldura com padrao
-      ctx.save(); ctx.globalAlpha = a; patternFrame(ctx, V.pattern, 0, 0, W, 880, light ? COL.void : '#fff', bg, T); ctx.restore();
-      // area da imagem
-      var hx = 220, hy = 64, hw = 790, hh = 752, p = seg(t, .2, 1.1, eb);
-      ctx.save(); ctx.translate(hx + hw / 2, hy + hh / 2); ctx.scale(.85 + .15 * p, .85 + .15 * p); ctx.translate(-(hx + hw / 2), -(hy + hh / 2)); ctx.globalAlpha = seg(t, .2, .7);
-      ctx.fillStyle = light ? '#fff' : COL.void; ctx.fillRect(hx - 14, hy - 14, hw + 28, hh + 28);
-      var imgs = (D.covers || []).filter(okImg);
-      if (imgs.length >= 4) { var cw = (hw - 10) / 2, ch = (hh - 10) / 2; for (var i = 0; i < 4; i++) drawCover(ctx, imgs[i], hx + (i % 2) * (cw + 10), hy + Math.floor(i / 2) * (ch + 10), cw, ch); }
-      else if (imgs.length >= 1) drawCover(ctx, imgs[0], hx, hy, hw, hh);
-      else {
-        var P = D.persona; ctx.fillStyle = P.bg; ctx.fillRect(hx, hy, hw, hh); ctx.save(); ctx.beginPath(); ctx.rect(hx, hy, hw, hh); ctx.clip();
-        glow(ctx, hx + hw / 2, hy + hh / 2, 600, P.ink === COL.void ? '255,255,255' : RGB.pink, .4);
-        ctx.translate(hx + hw / 2, hy + hh / 2); ctx.rotate(T * .15); ctx.fillStyle = P.badge; star(ctx, 0, 0, 14, 300, 262, 0); ctx.fill(); ctx.rotate(-T * .15); icon(ctx, P.icn, 0, 0, 280, P.icon); ctx.restore();
-      }
-      ctx.restore();
-      // 2026 vertical + rabiscos
-      ctx.save(); ctx.globalAlpha = seg(t, .4, 1.0); ctx.translate(196, 860); ctx.rotate(-Math.PI / 2);
-      F(ctx, '800', 270, FD); ctx.textAlign = 'left'; ctx.fillStyle = V.accent; ctx.strokeStyle = light ? COL.void : '#fff'; ctx.lineWidth = 6;
-      var yr = String(CFG.year); var sz = fit(ctx, yr, 800, 290, '800'); ctx.fillText(yr, 0, 0); ctx.strokeText(yr, 0, 0); ctx.restore();
-      var R = rnd(V.seed), sp = seg(t, .6, 1.8);
-      ctx.save(); ctx.strokeStyle = light ? COL.void : '#fff'; ctx.lineWidth = 3; ctx.globalAlpha = .9;
-      for (var k = 0; k < 7; k++) { ctx.beginPath(); var sx = 10 + R() * 200, sy = 80 + R() * 740; ctx.moveTo(sx, sy); ctx.bezierCurveTo(R() * 400, R() * 880, R() * 400, R() * 880, sx + (R() - .5) * 600 * sp, sy + (R() - .5) * 700 * sp); ctx.stroke(); }
-      ctx.restore();
-      // listas
-      var colX = [90, 560];
-      fx(ctx, seg(t, .9, 1.5), 20, function () {
-        F(ctx, '600', 30, FB); ctx.fillStyle = sub; ctx.textAlign = 'left'; ctx.fillText('Top formatos', colX[0], 970); ctx.fillText('Top meses', colX[1], 970);
-        F(ctx, '700', 46, FB); ctx.fillStyle = ink;
-        var ft = D.types.filter(function (x) { return x.count > 0; }).slice(0, 5); for (var i = 0; i < ft.length; i++) ctx.fillText((i + 1) + '  ' + ft[i].label, colX[0], 1036 + i * 62);
-        var tm = D.topMonths.slice(0, 5); for (var j = 0; j < tm.length; j++) ctx.fillText((j + 1) + '  ' + MESES[tm[j]], colX[1], 1036 + j * 62);
-      });
-      fx(ctx, seg(t, 1.2, 1.8), 20, function () {
-        F(ctx, '600', 30, FB); ctx.fillStyle = sub; ctx.textAlign = 'left'; ctx.fillText('Conteúdos aprovados', colX[0], 1390); ctx.fillText('Seu perfil', colX[1], 1390);
-        ctx.fillStyle = ink; F(ctx, '800', 112, FD); ctx.fillText(fmt(D.approved), colX[0] - 4, 1505);
-        F(ctx, '800', 92, FD); var pl = lines(ctx, D.persona.name, 450).slice(0, 2); if (pl.length === 1) F(ctx, '800', 112, FD); for (var q = 0; q < pl.length; q++) { if (ctx.measureText(pl[q]).width > 450) fit(ctx, pl[q], 450, 92, '800'); ctx.fillText(pl[q], colX[1] - 4, (pl.length > 1 ? 1470 : 1505) + q * 92); }
-      });
-      // rodape
-      ctx.save(); drawLogo(ctx, 90, 1770, 56, light); ctx.fillStyle = ink; F(ctx, '800', 34, FB); ctx.textAlign = 'right'; spaced(ctx, CFG.handle.toUpperCase(), 990, 1812, 2, 'right'); ctx.restore();
-      grain(ctx, .05);
-    } };
+  /* ---------- pecas graficas proprias (bastidores / aprovacao) ---------- */
+  function checkMark(ctx, x, y, r, bg, fg) {
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = fg; ctx.lineWidth = r * .22; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x - r * .42, y + r * .02); ctx.lineTo(x - r * .1, y + r * .34); ctx.lineTo(x + r * .45, y - r * .3); ctx.stroke();
+  }
+  function barcode(ctx, x, y, w, h, seed, col) { var R = rnd(seed), cx = x; ctx.fillStyle = col; while (cx < x + w - 6) { var bw = 3 + Math.floor(R() * 3) * 3; if (cx + bw > x + w) break; if (R() > .3) ctx.fillRect(cx, y, bw, h); cx += bw + 3 + Math.floor(R() * 2) * 3; } }
+  function dashLine(ctx, x1, y, x2, col) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.setLineDash([12, 10]); ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke(); ctx.restore(); }
+  var STAMPS = {};
+  function stampImg(txt, sub, col, seed) {
+    var k = txt + sub + col + seed; if (STAMPS[k]) return STAMPS[k];
+    var c = document.createElement('canvas'); c.width = 660; c.height = 280; var x = c.getContext('2d');
+    x.translate(330, 140); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 11; rr(x, -310, -118, 620, 236, 38); x.stroke(); x.lineWidth = 4; rr(x, -288, -96, 576, 192, 26); x.stroke();
+    x.textAlign = 'center'; x.textBaseline = 'middle'; F(x, '800', 116, FD); x.fillText(txt, 0, -14); F(x, '700', 30, FM); spaced(x, sub, 0, 58, 10, 'center');
+    x.globalCompositeOperation = 'destination-out'; var R = rnd(seed);
+    for (var i = 0; i < 160; i++) { x.globalAlpha = .25 + R() * .6; x.beginPath(); x.arc((R() - .5) * 640, (R() - .5) * 260, .8 + R() * 4.5, 0, Math.PI * 2); x.fill(); }
+    for (var j = 0; j < 6; j++) { x.globalAlpha = .35; x.lineWidth = 2 + R() * 3; x.beginPath(); var sx = (R() - .5) * 600, sy = (R() - .5) * 220; x.moveTo(sx, sy); x.lineTo(sx + 80 + R() * 120, sy + (R() - .5) * 20); x.stroke(); }
+    return (STAMPS[k] = c);
+  }
+  function drawStamp(ctx, cx, cy, rot, s, img, a) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(s, s); ctx.globalAlpha *= a; ctx.drawImage(img, -330, -140); ctx.restore(); }
+  function polaroid(ctx, o, cx, cy, size, rot, scale, alpha, fallbackIdx) {
+    var fw = size + 28, fh = size + 86;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(scale, scale); ctx.globalAlpha *= alpha;
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14; ctx.fillStyle = '#FBFAF7'; ctx.fillRect(-fw / 2, -fh / 2, fw, fh); ctx.shadowColor = 'transparent';
+    var px = -size / 2, py = -fh / 2 + 14;
+    if (o && okImg(o)) drawCover(ctx, o, px, py, size, size);
+    else { var cs = [COL.pink, COL.violet, COL.cyan, COL.vdark], i = fallbackIdx || 0, g = ctx.createLinearGradient(px, py, px + size, py + size); g.addColorStop(0, cs[i % 4]); g.addColorStop(1, cs[(i + 1) % 4]); ctx.fillStyle = g; ctx.fillRect(px, py, size, size); }
+    ctx.restore();
   }
 
   function S_global() {
     return { key: 'global', light: false, share: false, draw: function (ctx, t, T, D) {
-      bgAurora(ctx, T, [RGB.violet, RGB.cyan, RGB.pink]);
-      // esfera de pontos girando
-      var N = 320, Rr = 330 * seg(t, 0, 1.2, eb), cx = 540, cy = 760, a = T * .35, gold = Math.PI * (3 - Math.sqrt(5));
-      for (var i = 0; i < N; i++) {
-        var y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = gold * i, x = Math.cos(th) * rad, z = Math.sin(th) * rad;
-        var x2 = x * Math.cos(a) + z * Math.sin(a), z2 = -x * Math.sin(a) + z * Math.cos(a), k = (z2 + 1) / 2;
-        ctx.fillStyle = 'rgba(' + (y > .2 ? RGB.cyan : y < -.3 ? RGB.pink : RGB.violet) + ',' + (.15 + .85 * k) + ')';
-        ctx.beginPath(); ctx.arc(cx + x2 * Rr, cy + y * Rr, 3 + 7 * k, 0, Math.PI * 2); ctx.fill();
+      bgAurora(ctx, T, [RGB.violet, RGB.pink, RGB.cyan]);
+      var cols = 11, rows = 10, cell = 78, x0 = 540 - (cols - 1) * cell / 2, y0 = 330, N = cols * rows;
+      var mine = clamp(Math.round(N * D.total / Math.max(1, D.allTotal)), 3, N - 10), R = rnd(77), order = [], isMine = {};
+      for (var i = 0; i < N; i++) order.push(i);
+      for (var j = N - 1; j > 0; j--) { var k = Math.floor(R() * (j + 1)), tmp = order[j]; order[j] = order[k]; order[k] = tmp; }
+      for (var m = 0; m < mine; m++) isMine[order[m * 3 % N]] = 1;
+      for (var q = 0; q < N; q++) {
+        var idx = order[q], cx = x0 + (idx % cols) * cell, cy = y0 + Math.floor(idx / cols) * cell, p = seg(t, .15 + q / N * 1.6, .45 + q / N * 1.6, eb);
+        ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill();
+        if (p > 0) { ctx.save(); ctx.translate(cx, cy); ctx.scale(p, p); if (isMine[idx]) { ctx.shadowColor = 'rgba(255,61,138,.8)'; ctx.shadowBlur = 24; checkMark(ctx, 0, 0, 27, COL.pink, '#fff'); } else checkMark(ctx, 0, 0, 24, 'rgba(124,92,255,.55)', 'rgba(255,255,255,.75)'); ctx.restore(); }
       }
-      fx(ctx, seg(t, .6, 1.4), 40, function () { var v = fmt(D.allTotal * seg(t, .6, 2.2)); ctx.textAlign = 'center'; ctx.fillStyle = gradText(ctx, 140, 0, 940, 0); fit(ctx, fmt(D.allTotal), 900, 190, '800'); ctx.fillText(v, 540, 1300); });
-      fx(ctx, seg(t, 1.1, 1.8), 30, function () { ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; F(ctx, '700', 52, FD); para(ctx, 'conteúdos passaram pelo Aprova Raphia em ' + CFG.year + '.', 540, 1400, 820, 64); });
-      fx(ctx, seg(t, 1.8, 2.5), 30, function () { ctx.textAlign = 'center'; ctx.fillStyle = COL.dim; F(ctx, '600', 46, FB); ctx.fillText('Agora é a sua vez.', 540, 1590); });
+      fx(ctx, seg(t, 1.2, 2.0), 40, function () { var v = fmt(D.allTotal * seg(t, 1.2, 2.6)); ctx.textAlign = 'left'; ctx.fillStyle = gradText(ctx, 90, 0, 990, 0); fit(ctx, fmt(D.allTotal), 900, 200, '800'); ctx.fillText(v, 86, 1290); });
+      fx(ctx, seg(t, 1.6, 2.3), 30, function () { ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; F(ctx, '700', 54, FD); para(ctx, 'conteúdos passaram pela mesa de aprovação da Raphia em ' + CFG.year + '.', 90, 1380, 880, 66); });
+      fx(ctx, seg(t, 2.2, 2.9), 20, function () { ctx.textAlign = 'left'; checkMark(ctx, 112, 1575, 20, COL.pink, '#fff'); ctx.fillStyle = COL.dim; F(ctx, '600', 40, FB); ctx.fillText('Os rosas levam a sua assinatura.', 150, 1590); });
       grain(ctx); chrome(ctx, false);
     } };
   }
 
   function S_first() {
     return { key: 'first', light: false, share: false, draw: function (ctx, t, T, D) {
-      var im = okImg(D.firstCover) ? D.firstCover : null;
-      if (im) {
-        ctx.fillStyle = COL.void; ctx.fillRect(0, 0, W, H);
-        ctx.save(); ctx.globalAlpha = .75 * seg(t, 0, .8); drawBlurred(ctx, im, -60, -60, W + 120, H + 120); ctx.restore();
-        var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(6,7,13,.35)'); g.addColorStop(.6, 'rgba(6,7,13,.55)'); g.addColorStop(1, 'rgba(6,7,13,.92)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        var pz = seg(t, .1, 1.2, eb), zz = (.9 + .1 * pz) * (1 + .03 * seg(t, 1.2, 7, function (q) { return q; }));
-        ctx.save(); ctx.translate(540, 760); ctx.scale(zz, zz); ctx.globalAlpha = seg(t, .1, .6); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 80; ctx.shadowOffsetY = 30; ctx.fillStyle = '#000'; ctx.fillRect(-380, -380, 760, 760); ctx.shadowColor = 'transparent'; drawCover(ctx, im, -380, -380, 760, 760); ctx.restore();
-      } else {
-        bgAurora(ctx, T, [RGB.pink, RGB.cyan, RGB.violet]);
-        ctx.save(); ctx.translate(540, 760); var p = seg(t, .1, 1.2, eb); ctx.scale(p, p); ctx.rotate(-.06);
-        ctx.fillStyle = '#fff'; rr(ctx, -260, -300, 520, 600, 40); ctx.fill(); ctx.fillStyle = COL.pink; rr(ctx, -260, -300, 520, 150, 40); ctx.fill(); ctx.fillRect(-260, -200, 520, 50);
-        ctx.fillStyle = COL.void; F(ctx, '800', 260, FD); ctx.textAlign = 'center'; ctx.fillText(String(D.firstDay), 0, 190);
-        ctx.fillStyle = '#fff'; F(ctx, '800', 64, FD); ctx.fillText(MESES[D.firstMonth].toUpperCase().slice(0, 3), 0, -195); ctx.restore();
-      }
-      fx(ctx, seg(t, .4, 1.1), 30, function () { ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.85)'; F(ctx, '600', 44, FB); ctx.fillText('Vamos voltar pro começo de tudo', 540, 1340); });
-      fx(ctx, seg(t, .8, 1.6), 40, function () { ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; fit(ctx, D.firstLabel, 920, 130, '800'); ctx.fillText(D.firstLabel, 540, 1480); });
-      if (D.firstTitle) fx(ctx, seg(t, 1.3, 2.0), 30, function () { ctx.textAlign = 'center'; ctx.fillStyle = COL.dim; F(ctx, '600', 40, FB); var tt = '"' + (D.firstTitle.length > 60 ? D.firstTitle.slice(0, 58) + '...' : D.firstTitle) + '"'; para(ctx, 'Seu primeiro conteúdo do ano foi ' + tt, 540, 1570, 860, 54); });
+      bgAurora(ctx, T, [RGB.pink, RGB.cyan, RGB.violet]);
+      var im = okImg(D.firstCover) ? D.firstCover : null, p = seg(t, .1, 1.3, eb), a = seg(t, .1, .5);
+      ctx.save(); ctx.translate(540, 760 + (1 - p) * 120); ctx.rotate(-.05 + (1 - p) * .25); ctx.scale(.85 + .15 * p, .85 + .15 * p); ctx.globalAlpha = a;
+      ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; ctx.fillStyle = '#FBFAF7'; ctx.fillRect(-330, -410, 660, 800); ctx.shadowColor = 'transparent';
+      if (im) drawCover(ctx, im, -300, -380, 600, 600);
+      else { var P = D.persona, g = ctx.createLinearGradient(-300, -380, 300, 220); g.addColorStop(0, P.bg); g.addColorStop(1, COL.violet); ctx.fillStyle = g; ctx.fillRect(-300, -380, 600, 600); ctx.fillStyle = 'rgba(255,255,255,.9)'; F(ctx, '800', 300, FD); ctx.textAlign = 'center'; ctx.fillText(String(D.firstDay), 0, 30); }
+      // data estilo camera antiga
+      var dd = ('0' + D.firstDay).slice(-2), mm = ('0' + (D.firstMonth + 1)).slice(-2), yy = String(CFG.year).slice(2);
+      ctx.save(); ctx.fillStyle = '#FF8A3D'; ctx.shadowColor = 'rgba(255,138,61,.9)'; ctx.shadowBlur = 14; F(ctx, '700', 42, FM); ctx.textAlign = 'right'; ctx.globalAlpha *= seg(t, 1.1, 1.4); ctx.fillText("'" + yy + '  ' + mm + '  ' + dd, 270, 190); ctx.restore();
+      ctx.fillStyle = '#1a1a22'; ctx.textAlign = 'center'; var cap = D.firstTitle || 'Onde tudo começou'; fit(ctx, cap.length > 34 ? cap.slice(0, 32) + '...' : cap, 560, 44, '700'); ctx.fillText(cap.length > 34 ? cap.slice(0, 32) + '...' : cap, 0, 312);
+      ctx.fillStyle = 'rgba(255,217,236,.78)'; ctx.save(); ctx.rotate(.04); ctx.fillRect(-120, -440, 240, 66); ctx.restore();
+      ctx.restore();
+      fx(ctx, seg(t, .7, 1.4), 30, function () { ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.85)'; F(ctx, '600', 44, FB); ctx.fillText('Lembra de onde tudo começou?', 540, 1330); });
+      fx(ctx, seg(t, 1.0, 1.8), 40, function () { ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; fit(ctx, D.firstLabel, 920, 130, '800'); ctx.fillText(D.firstLabel, 540, 1470); });
+      fx(ctx, seg(t, 1.5, 2.2), 30, function () { ctx.textAlign = 'center'; ctx.fillStyle = COL.dim; F(ctx, '600', 40, FB); para(ctx, 'Foi quando chegou seu primeiro conteúdo do ano pra aprovação.', 540, 1560, 820, 54); });
       grain(ctx); chrome(ctx, false);
     } };
   }
 
   function S_wall() {
     return { key: 'wall', light: false, share: false, draw: function (ctx, t, T, D) {
-      ctx.fillStyle = COL.void; ctx.fillRect(0, 0, W, H);
-      var ims = (D.wall || []).filter(okImg), cols = [COL.pink, COL.violet, COL.cyan, COL.vdark], z = 1.9 - .9 * seg(t, 0, 2.6), ts = 190, gp = 14;
-      ctx.save(); ctx.translate(540, 900); ctx.scale(z, z); ctx.rotate(-.05);
-      var Rn = rnd(5);
-      for (var r = -6; r <= 6; r++) for (var c = -4; c <= 4; c++) {
-        var x = c * (ts + gp) - ts / 2 + (r % 2 ? (ts + gp) / 2 : 0), y = r * (ts + gp) - ts / 2, idx = Math.abs(r * 9 + c * 5) % 23, d = Math.sqrt(r * r + c * c);
-        var a = seg(t, d * .08, .5 + d * .08) * (Rn() * .5 + .5);
-        ctx.globalAlpha = a;
-        if (ims.length && idx < ims.length * 3 && Rn() < .75) drawCover(ctx, ims[idx % ims.length], x, y, ts, ts);
-        else { var g = ctx.createLinearGradient(x, y, x + ts, y + ts); g.addColorStop(0, cols[idx % 4]); g.addColorStop(1, cols[(idx + 1) % 4]); ctx.fillStyle = g; ctx.globalAlpha = a * .55; ctx.fillRect(x, y, ts, ts); }
+      ctx.fillStyle = '#0E0F1A'; ctx.fillRect(0, 0, W, H); glow(ctx, 540, 700, 900, RGB.violet, .25);
+      ctx.strokeStyle = 'rgba(124,92,255,.10)'; ctx.lineWidth = 2; for (var gx = 0; gx <= W; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); } for (var gy = 0; gy <= H; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(124,92,255,.22)'; for (gx = 0; gx <= W; gx += 300) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+      var ims = (D.wall || []).filter(okImg), R = rnd(31), n = 9;
+      for (var k = 0; k < n; k++) {
+        var x = 250 + R() * 580, y = 360 + R() * 640, rot = (R() - .5) * .5, a0 = .1 + k * .17, p = seg(t, a0, a0 + .4, eb);
+        if (!p) continue;
+        polaroid(ctx, ims.length ? ims[k % ims.length] : null, x, y, 250, rot, 1.35 - .35 * p, seg(t, a0, a0 + .15), k);
+        var ps = seg(t, a0 + .45, a0 + .7, eb); if (ps) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.translate(120, 140); ctx.scale(ps, ps); checkMark(ctx, 0, 0, 34, COL.pink, '#fff'); ctx.restore(); }
       }
-      ctx.restore();
-      var g3 = ctx.createRadialGradient(540, 1250, 50, 540, 1250, 800); g3.addColorStop(0, 'rgba(6,7,13,.92)'); g3.addColorStop(1, 'rgba(6,7,13,.25)'); ctx.fillStyle = g3; ctx.fillRect(0, 0, W, H);
-      fx(ctx, seg(t, 1.6, 2.3), 40, function () { ctx.textAlign = 'center'; ctx.fillStyle = gradText(ctx, 160, 0, 920, 0); fit(ctx, fmt(D.total), 800, 230, '800'); ctx.fillText(fmt(D.total), 540, 1260); });
-      fx(ctx, seg(t, 2.0, 2.7), 30, function () { ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; F(ctx, '700', 58, FD); para(ctx, 'conteúdos seus ganharam vida em ' + CFG.year + '.', 540, 1360, 820, 70); });
-      fx(ctx, seg(t, 2.4, 3.1), 30, function () { ctx.textAlign = 'center'; ctx.fillStyle = COL.dim; F(ctx, '600', 42, FB); ctx.fillText('Cada um aprovado por você.', 540, 1540); });
+      var g = ctx.createLinearGradient(0, 1050, 0, 1500); g.addColorStop(0, 'rgba(14,15,26,0)'); g.addColorStop(1, 'rgba(14,15,26,.96)'); ctx.fillStyle = g; ctx.fillRect(0, 1050, W, H - 1050); ctx.fillStyle = 'rgba(14,15,26,.96)'; ctx.fillRect(0, 1500, W, H - 1500);
+      fx(ctx, seg(t, 1.8, 2.5), 40, function () { ctx.textAlign = 'left'; ctx.fillStyle = gradText(ctx, 90, 0, 900, 0); fit(ctx, fmt(D.total), 800, 230, '800'); ctx.fillText(fmt(D.total), 86, 1330); });
+      fx(ctx, seg(t, 2.2, 2.9), 30, function () { ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; F(ctx, '700', 58, FD); para(ctx, 'conteúdos passaram pela sua aprovação.', 90, 1430, 880, 70); });
+      fx(ctx, seg(t, 2.6, 3.3), 30, function () { ctx.textAlign = 'left'; ctx.fillStyle = COL.dim; F(ctx, '600', 42, FB); ctx.fillText('Cada um com um pedacinho de você.', 90, 1610); });
       grain(ctx); chrome(ctx, false);
     } };
   }
 
-  /* segundo card final (colagem + 4 destaques) */
-  function S_card2() {
-    return { key: 'card2', light: false, share: true, nudge: 'Mais um card pros stories. Escolhe o seu favorito!', draw: function (ctx, t, T, D) {
-      ctx.fillStyle = '#121219'; ctx.fillRect(0, 0, W, H);
-      // ondas aurora no topo
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 900); ctx.clip();
-      for (var i = 14; i >= 0; i--) { var rr2 = 120 + i * 70, cy = 1050 + Math.sin(T * .6 + i * .4) * 20; ctx.lineWidth = 46; ctx.strokeStyle = i % 3 === 0 ? 'rgba(37,230,200,.55)' : i % 3 === 1 ? 'rgba(124,92,255,.7)' : 'rgba(255,61,138,.5)'; ctx.beginPath(); ctx.ellipse(540 + Math.sin(T * .3 + i) * 30, cy, rr2 * 1.5, rr2, 0, Math.PI, 0); ctx.stroke(); }
-      var fade = ctx.createLinearGradient(0, 600, 0, 900); fade.addColorStop(0, 'rgba(18,18,25,0)'); fade.addColorStop(1, '#121219'); ctx.fillStyle = fade; ctx.fillRect(0, 600, W, 300);
+  /* ---------- CARD FINAL 1: CRACHA DE BASTIDORES ----------
+     varia por cliente: cor (perfil), tema claro/escuro, padrao da faixa (formato) */
+  function S_card() {
+    return { key: 'card', light: null, share: true, nudge: 'Seu crachá tá pronto. Posta!', draw: function (ctx, t, T, D) {
+      var V = D.card, P = D.persona, light = V.light; this.light = false;
+      var paper = light ? '#FBFAF7' : '#15161F', ink = light ? '#14141C' : '#fff', sub = light ? 'rgba(20,20,28,.55)' : 'rgba(255,255,255,.55)', acc = V.accent;
+      bgSolid(ctx, COL.ink); glow(ctx, 540, 900, 1000, P.ink === COL.void ? RGB.cyan : RGB.pink, .35); glow(ctx, 100, 1700, 700, RGB.violet, .4);
+      // cordao
+      var drop = seg(t, 0, 1.0, eb), oy = (1 - drop) * -500;
+      ctx.save(); ctx.translate(0, oy);
+      ctx.save(); ctx.beginPath(); ctx.rect(470, -10, 140, 330); ctx.clip(); ctx.fillStyle = acc; ctx.fillRect(470, -10, 140, 330);
+      ctx.translate(540, 0); ctx.rotate(Math.PI / 2); ctx.fillStyle = P.ink === COL.void || acc === COL.cyan ? COL.void : COL.void; F(ctx, '800', 44, FD); ctx.globalAlpha = .9;
+      for (var i = -1; i < 4; i++) ctx.fillText('RAPHIA.AG  ✦  ' + CFG.year + '  ✦  ', -60 + i * 420 - (T * 30 % 420), 16);
       ctx.restore();
-      var ims = (D.covers || []).filter(okImg).slice(0, 4), pos = [[300, 300, -.05, 320], [720, 360, .04, 330], [250, 640, .03, 290], [610, 650, -.03, 300]];
-      if (!ims.length) {
-        var P = D.persona; ctx.save(); ctx.translate(540, 470); var p0 = seg(t, .2, 1.2, eb); ctx.scale(p0, p0); ctx.rotate(T * .15); ctx.fillStyle = P.badge; star(ctx, 0, 0, 14, 300, 262, 0); ctx.fill(); ctx.rotate(-T * .15); icon(ctx, P.icn, 0, 0, 280, P.icon); ctx.restore();
+      var mg = ctx.createLinearGradient(470, 300, 610, 380); mg.addColorStop(0, '#d9dbe6'); mg.addColorStop(.5, '#8a8da3'); mg.addColorStop(1, '#e8e9f0'); ctx.fillStyle = mg; rr(ctx, 478, 300, 124, 80, 18); ctx.fill(); ctx.fillStyle = COL.ink; rr(ctx, 508, 322, 64, 26, 10); ctx.fill();
+      // cartao
+      var cx = 110, cy = 360, cw = 860, ch = 1350;
+      ctx.save(); ctx.translate(540, cy); ctx.rotate(Math.sin(T * 1.1) * .008 + (1 - drop) * .08); ctx.translate(-540, -cy);
+      ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 30; ctx.fillStyle = paper; rr(ctx, cx, cy, cw, ch, 50); ctx.fill(); ctx.shadowColor = 'transparent';
+      ctx.fillStyle = COL.ink; rr(ctx, 480, cy + 34, 120, 26, 13); ctx.fill();
+      // faixa com padrao do formato favorito
+      ctx.save(); rr(ctx, cx, cy + 90, cw, 120, 0); ctx.clip(); ctx.fillStyle = acc; ctx.fillRect(cx, cy + 90, cw, 120); ctx.globalAlpha = .16; patternFrame(ctx, V.pattern, cx, cy + 90, cw, 120, COL.void, 'rgba(0,0,0,0)', 0); ctx.restore();
+      ctx.fillStyle = COL.void; F(ctx, '800', 50, FD); ctx.textAlign = 'left'; ctx.fillText('BASTIDORES ' + CFG.year, cx + 50, cy + 168); F(ctx, '700', 26, FM); ctx.textAlign = 'right'; spaced(ctx, 'ACESSO TOTAL', cx + cw - 50, cy + 162, 4, 'right');
+      // foto
+      var ph = 470, phx = 540 - ph / 2, phy = cy + 260, cov = (D.covers || []).filter(okImg)[0];
+      ctx.save(); rr(ctx, phx, phy, ph, ph, 36); ctx.clip();
+      if (cov) drawCover(ctx, cov, phx, phy, ph, ph);
+      else { ctx.fillStyle = P.bg; ctx.fillRect(phx, phy, ph, ph); glow(ctx, 540, phy + ph / 2, 380, P.ink === COL.void ? '255,255,255' : RGB.pink, .45); icon(ctx, P.icn, 540, phy + ph / 2, 230, P.ink); }
+      ctx.restore();
+      // selo do perfil
+      var sp = seg(t, .9, 1.5, eb); if (sp) { ctx.save(); ctx.translate(phx + ph - 10, phy + ph - 20); ctx.scale(sp, sp); ctx.rotate(T * .25); ctx.fillStyle = P.badge; star(ctx, 0, 0, 12, 92, 78, 0); ctx.fill(); ctx.rotate(-T * .25); icon(ctx, P.icn, 0, 0, 92, P.icon); ctx.restore(); }
+      // nome e perfil
+      ctx.textAlign = 'center'; ctx.fillStyle = ink; fit(ctx, D.name, 760, 84, '800'); ctx.fillText(D.name, 540, phy + ph + 120);
+      ctx.fillStyle = sub; F(ctx, '700', 28, FM); spaced(ctx, 'PERFIL', 540, phy + ph + 180, 6, 'center');
+      ctx.fillStyle = light ? COL.vdark : acc; fit(ctx, P.name, 760, 54, '800'); ctx.fillText(P.name, 540, phy + ph + 240);
+      dashLine(ctx, cx + 50, phy + ph + 285, cx + cw - 50, sub);
+      // numeros
+      var st3 = [['CONTEÚDOS', fmt(D.total)], ['APROVADOS', fmt(D.approved)], ['ENGAJAMENTO', 'Top ' + D.engage]], cw3 = (cw - 100) / 3;
+      for (var s = 0; s < 3; s++) { var sx = cx + 50 + cw3 * s + cw3 / 2; ctx.fillStyle = sub; F(ctx, '700', 24, FM); spaced(ctx, st3[s][0], sx, phy + ph + 345, 3, 'center'); ctx.fillStyle = ink; ctx.textAlign = 'center'; fit(ctx, st3[s][1], cw3 - 20, 72, '800'); ctx.fillText(st3[s][1], sx, phy + ph + 430); }
+      barcode(ctx, cx + 50, cy + ch - 150, 520, 90, V.seed, ink);
+      ctx.fillStyle = sub; F(ctx, '700', 24, FM); ctx.textAlign = 'left'; ctx.fillText('Nº ' + String(V.seed).slice(-6), cx + 50, cy + ch - 34);
+      checkMark(ctx, cx + cw - 110, cy + ch - 105, 56, COL.pink, '#fff');
+      ctx.restore(); ctx.restore();
+      ctx.save(); drawLogo(ctx, 90, 1790, 52, false); ctx.fillStyle = '#fff'; ctx.globalAlpha = .75; F(ctx, '700', 30, FM); ctx.textAlign = 'right'; ctx.fillText(CFG.handle, 990, 1832); ctx.restore();
+      grain(ctx, .05);
+    } };
+  }
+
+  /* ---------- CARD FINAL 2: COMPROVANTE DE APROVACAO ---------- */
+  function receiptPath(ctx, x, y, w, h, tooth) {
+    var n = Math.round(w / tooth); ctx.beginPath(); ctx.moveTo(x, y);
+    for (var i = 1; i <= n; i++) ctx.lineTo(x + i * w / n, y + (i % 2 ? tooth * .5 : 0));
+    ctx.lineTo(x + w, y + h);
+    for (var j = n - 1; j >= 0; j--) ctx.lineTo(x + j * w / n, y + h - ((n - j) % 2 ? tooth * .5 : 0));
+    ctx.closePath();
+  }
+  function S_card2() {
+    return { key: 'card2', light: false, share: true, nudge: 'Comprovante na mão. Bora postar?', draw: function (ctx, t, T, D) {
+      var P = D.persona, acc = D.card.accent;
+      ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H); glow(ctx, 540, 400, 900, '255,255,255', P.ink === COL.void ? .35 : .12); glow(ctx, 540, 1800, 900, RGB.void, .45);
+      var R0 = rnd(5); ctx.save(); ctx.globalAlpha = .1; for (var k = 0; k < 26; k++) checkMark(ctx, R0() * W, R0() * H, 30 + R0() * 40, P.ink, P.bg); ctx.restore();
+      var p = seg(t, 0, 1.1, eb), x = 150, y = 210, w = 780, h = 1440, ink = '#1b1b24', sub = 'rgba(27,27,36,.55)';
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 160 + h * p + 60); ctx.clip();
+      ctx.save(); ctx.translate(540, 900); ctx.rotate(-.018); ctx.translate(-540, -900);
+      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20; ctx.fillStyle = '#FBFAF6'; receiptPath(ctx, x, y, w, h, 28); ctx.fill(); ctx.shadowColor = 'transparent';
+      var L = x + 60, Rt = x + w - 60, yy = y + 110;
+      ctx.textAlign = 'left'; drawLogo(ctx, L, yy - 60, 58, true);
+      ctx.fillStyle = ink; F(ctx, '700', 28, FM); ctx.fillText('COMPROVANTE DE APROVAÇÃO', L, yy + 50); ctx.fillStyle = sub; F(ctx, '700', 24, FM); ctx.fillText('EDIÇÃO ' + CFG.year + ' · Nº ' + String(D.card.seed).slice(-6), L, yy + 90);
+      dashLine(ctx, L, yy + 130, Rt, sub);
+      ctx.fillStyle = sub; F(ctx, '700', 24, FM); ctx.fillText('CLIENTE', L, yy + 185); ctx.fillStyle = ink; fit(ctx, D.name, 470, 52, '800'); ctx.fillText(D.name, L, yy + 245);
+      dashLine(ctx, L, yy + 285, Rt, sub);
+      var rows = [['CONTEÚDOS', fmt(D.total)]];
+      D.types.forEach(function (tp) { if (tp.count > 0) rows.push(['  ' + tp.label.toUpperCase(), fmt(tp.count)]); });
+      rows.push(['APROVADOS', fmt(D.approved)], ['DE PRIMEIRA', Math.round(D.firstTry * 100) + '%'], ['TOQUES PESSOAIS', fmt(D.touches)], ['MÊS DESTAQUE', MESES[D.topMonth].toUpperCase()], ['ENGAJAMENTO', 'TOP ' + D.engage]);
+      var ry = yy + 350;
+      for (var i = 0; i < rows.length; i++) {
+        var pr = seg(t, .6 + i * .07, .9 + i * .07); if (!pr) continue;
+        ctx.save(); ctx.globalAlpha *= pr; F(ctx, '700', 30, FM); ctx.fillStyle = rows[i][0].charAt(0) === ' ' ? sub : ink; ctx.textAlign = 'left'; ctx.fillText(rows[i][0], L, ry); var lw = ctx.measureText(rows[i][0]).width;
+        ctx.textAlign = 'right'; ctx.fillStyle = ink; ctx.fillText(rows[i][1], Rt, ry); var vw = ctx.measureText(rows[i][1]).width;
+        ctx.fillStyle = sub; for (var d = L + lw + 16; d < Rt - vw - 16; d += 16) ctx.fillRect(d, ry - 6, 4, 4);
+        ctx.restore(); ry += 56;
       }
-      for (var k = 0; k < ims.length; k++) { var q = pos[k], pk = seg(t, .2 + k * .15, 1 + k * .15, eb); if (!pk) continue; ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(q[2]); ctx.scale(pk, pk); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 40; ctx.fillStyle = '#fff'; ctx.fillRect(-q[3] / 2 - 8, -q[3] / 2 - 8, q[3] + 16, q[3] + 16); ctx.shadowBlur = 0; drawCover(ctx, ims[k], -q[3] / 2, -q[3] / 2, q[3], q[3]); ctx.restore(); }
-      var acc = COL.lilac, cells = [
-        ['Formato favorito', D.fav.label, 'Top ' + D.engage + ' em engajamento'],
-        ['Mês mais intenso', MESES[D.topMonth], fmt(D.months[D.topMonth]) + ' conteúdos'],
-        ['Seu perfil', D.persona.name, D.persona.tags[0] + ' e ' + D.persona.tags[1].toLowerCase(), 1],
-        ['Aprovados de primeira', Math.round(D.firstTry * 100) + '%', fmt(D.approved) + ' aprovados no ano']
-      ];
-      for (var c = 0; c < 4; c++) {
-        var x = c % 2 ? 560 : 90, y = c < 2 ? 1020 : 1340, pc = seg(t, .9 + c * .15, 1.6 + c * .15);
-        fx(ctx, pc, 20, (function (cell, x, y) { return function () {
-          ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.6)'; F(ctx, '600', 32, FB); ctx.fillText(cell[0], x, y);
-          ctx.fillStyle = acc; F(ctx, '800', 76, FD); var cl = cell[3] ? lines(ctx, cell[1], 440).slice(0, 2) : [cell[1]]; if (cl.length === 1) fit(ctx, cl[0], 440, 84, '800');
-          for (var q = 0; q < cl.length; q++) ctx.fillText(cl[q], x - 2, y + 96 + q * 76);
-          ctx.fillStyle = 'rgba(255,255,255,.85)'; F(ctx, '600', 32, FB); ctx.fillText(cell[2], x, y + 156 + (cl.length - 1) * 76);
-        }; })(cells[c], x, y));
+      dashLine(ctx, L, ry - 10, Rt, sub);
+      ctx.fillStyle = sub; F(ctx, '700', 24, FM); ctx.textAlign = 'left'; ctx.fillText('SEU PERFIL', L, ry + 45);
+      ctx.fillStyle = ink; fit(ctx, P.name, Rt - L, 64, '800'); ctx.fillText(P.name, L, ry + 115);
+      barcode(ctx, L, y + h - 190, Rt - L, 80, D.card.seed + 3, ink);
+      ctx.fillStyle = sub; F(ctx, '700', 24, FM); ctx.textAlign = 'center'; ctx.fillText('OBRIGADO PELA PARCERIA · ' + CFG.handle.toUpperCase(), 540, y + h - 70);
+      // fotos presas com clipe
+      var cov = (D.covers || []).filter(okImg), clip = cov.length > 1 ? cov.slice(1, 4) : cov.slice(0, 1);
+      for (var c = clip.length - 1; c >= 0; c--) {
+        var pc = seg(t, .9 + c * .2, 1.5 + c * .2, eb); if (!pc) continue;
+        var px = Rt - 20 - c * 70, py = y + 70 + c * 40;
+        polaroid(ctx, clip[c], px, py, 160, .12 + c * .12, 1.2 - .2 * pc, pc, c);
       }
-      ctx.save(); drawLogo(ctx, 90, 1770, 56, false); ctx.fillStyle = acc; F(ctx, '800', 34, FB); ctx.textAlign = 'right'; spaced(ctx, CFG.handle.toUpperCase(), 990, 1812, 2, 'right'); ctx.restore();
+      if (clip.length) { ctx.save(); ctx.translate(Rt - 60, y - 40); ctx.rotate(.12); ctx.strokeStyle = '#9aa0b5'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 110); ctx.lineTo(0, 0); ctx.arc(22, 0, 22, Math.PI, 0); ctx.lineTo(44, 130); ctx.arc(22, 130, 22, 0, Math.PI); ctx.lineTo(0, 30); ctx.stroke(); ctx.restore(); }
+      // carimbo
+      var sp = seg(t, 1.7, 2.1, function (q) { return q; });
+      if (sp) { var s = 1 + (1 - sp) * 1.2; drawStamp(ctx, 700, y + h - 175, -.16, s * .72, stampImg('APROVADO', 'RAPHIA · ' + CFG.year, COL.pink, D.card.seed), Math.min(1, sp * 1.4) * .88); }
+      ctx.restore(); ctx.restore();
       grain(ctx, .05);
     } };
   }
@@ -687,6 +737,75 @@ var RETRO = (function () {
   }
 
   /* ============================================================
+     TRILHAS (geradas no navegador, sem arquivos e sem direitos autorais)
+     muda a cada 2 stories; cards finais tem trilha de celebracao
+     ============================================================ */
+  var TRACKS = [
+    { name: 'Abertura', bpm: 112, root: 62, prog: [0, 4, 5, 3], k: 'x.......x.......', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', b: 'x.....x.x.......', bT: 'triangle', pad: 1, mel: [4, -1, -1, 5, 4, -1, 2, -1, 4, -1, -1, 5, 7, -1, -1, -1, 4, -1, -1, 5, 4, -1, 2, -1, 1, -1, 2, -1, 0, -1, -1, -1], mT: 'triangle', mL: 2.2 },
+    { name: 'Pop', bpm: 120, root: 60, prog: [0, 5, 3, 4], k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.', b: 'x.x.x.x.x.x.x.x.', bT: 'triangle', mel: [7, -1, 7, -1, 9, -1, 7, -1, 4, -1, -1, -1, 2, -1, 4, -1, 5, -1, 5, -1, 7, -1, 5, -1, 4, -1, 2, -1, 4, -1, -1, -1], mT: 'square', mC: 2600, mL: 1.6 },
+    { name: 'Chip', bpm: 140, root: 64, prog: [0, 3, 4, 3], k: 'x.....x...x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', b: 'x.x.x.x.x.x.x.x.', bT: 'square', bC: 1200, arp: 'xxxxxxxxxxxxxxxx', aT: 'square', aC: 5000, mel: [7, -1, -1, -1, 6, -1, -1, -1, 4, -1, -1, -1, 5, -1, 4, -1, 2, -1, -1, -1, 4, -1, -1, -1, 2, -1, 1, -1, 0, -1, -1, -1], mT: 'square', mC: 4000, mL: 2 },
+    { name: 'House', bpm: 124, root: 65, prog: [5, 3, 0, 4], k: 'x...x...x...x...', c: '....x.......x...', h: '..x...x...x...x.', b: '..x...x...x...x.', bT: 'sawtooth', bC: 700, st: '...x..x....x..x.', stT: 'triangle' },
+    { name: 'Tropical', bpm: 100, root: 64, prog: [0, 4, 5, 3], k: 'x.......x.......', s: '...x..x....x..x.', h: 'x.x.x.x.x.x.x.x.', b: 'x..x..x.x..x..x.', bT: 'triangle', mel: [0, 2, 4, -1, 7, -1, 4, 2, 0, 2, 4, -1, 9, -1, 7, -1, 5, 4, 2, -1, 4, -1, 2, 0, 2, -1, 4, -1, 0, -1, -1, -1], mT: 'sine', mL: .7, mO: 1, mV: .13 },
+    { name: 'Synth', bpm: 108, root: 58, prog: [0, 5, 3, 4], k: 'x...x...x...x...', s: '....x.......x...', h: 'x.xxx.xxx.xxx.xx', b: 'xxxxxxxxxxxxxxxx', bT: 'sawtooth', bC: 520, bL: .6, pad: 1, padT: 'sawtooth', arp: 'x.x.x.x.x.x.x.x.', aT: 'triangle', aC: 3000, mel: [4, -1, -1, -1, -1, -1, 2, -1, 4, -1, 5, -1, 4, -1, -1, -1, 2, -1, -1, -1, -1, -1, 0, -1, 2, -1, 4, -1, 2, -1, -1, -1], mT: 'sawtooth', mC: 1800, mL: 3.5 },
+    { name: 'Celebração', bpm: 128, root: 60, prog: [3, 4, 0, 5], k: 'x...x...x...x...', c: '....x.......x...', h: '..x...x...x...x.', b: 'x.xx.x.xx.xx.x.x', bT: 'triangle', st: '..x..x....x..x..', stT: 'sawtooth', mel: [0, -1, 4, -1, 7, -1, 9, 7, -1, -1, 7, -1, 9, -1, 11, 12, -1, -1, -1, -1, 11, -1, 9, -1, 7, -1, 4, -1, 7, -1, -1, -1], mT: 'sawtooth', mC: 3000, mL: 1.8 }
+  ];
+  var AU = { ctx: null, master: null, on: true, tracks: [], cur: null, iv: 0, noise: null };
+  try { AU.on = localStorage.getItem('rt_sound') !== '0'; } catch (e) { }
+  var MAJ = [0, 2, 4, 5, 7, 9, 11];
+  function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function dg(n) { var o = Math.floor(n / 7), i = ((n % 7) + 7) % 7; return o * 12 + MAJ[i]; }
+  function auUnlock() {
+    try {
+      if (AU.ctx) { if (AU.ctx.state !== 'running') AU.ctx.resume(); return; }
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      var c = AU.ctx = new AC(), comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+      AU.master = c.createGain(); AU.master.gain.value = AU.on ? .5 : 0; AU.master.connect(comp); comp.connect(c.destination);
+      var sb = c.createBufferSource(); sb.buffer = c.createBuffer(1, 1, 22050); sb.connect(c.destination); sb.start(0); // libera audio no iPhone
+      var nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AU.noise = nb;
+    } catch (e) { AU.ctx = null; }
+  }
+  function env(g, t, a, d, v) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+  function tone(tr, t, f, type, dur, v, cut, att) {
+    var c = AU.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (cut) { var fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); fl.connect(g); } else o.connect(g);
+    g.connect(tr.out); env(g, t, att || .006, dur, v); o.start(t); o.stop(t + (att || .006) + dur + .05);
+  }
+  function kick(tr, t) { var c = AU.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); env(g, t, .002, .24, .9); o.connect(g); g.connect(tr.out); o.start(t); o.stop(t + .3); }
+  function hit(tr, t, type, f, dur, v) { var c = AU.ctx, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = AU.noise; fl.type = type; fl.frequency.value = f; env(g, t, .001, dur, v); s.connect(fl); fl.connect(g); g.connect(tr.out); s.start(t, Math.random() * .5); s.stop(t + dur + .05); }
+  function auStep(tr, step, t, sd) {
+    var d = tr.def, s16 = step % 16, bar = Math.floor(step / 16) % d.prog.length, ch = d.prog[bar];
+    var tn = [d.root + dg(ch), d.root + dg(ch + 2), d.root + dg(ch + 4)];
+    if (d.k && d.k[s16] === 'x') kick(tr, t);
+    if (d.s && d.s[s16] === 'x') { hit(tr, t, 'bandpass', 1800, .14, .35); tone(tr, t, 190, 'triangle', .07, .12); }
+    if (d.c && d.c[s16] === 'x') { hit(tr, t, 'bandpass', 1300, .06, .3); hit(tr, t + .012, 'bandpass', 1300, .06, .25); hit(tr, t + .024, 'bandpass', 1300, .12, .3); }
+    if (d.h && d.h[s16] === 'x') hit(tr, t, 'highpass', 8000, .03, .09);
+    if (d.b && d.b[s16] === 'x') tone(tr, t, mf(tn[0] - 24), d.bT || 'triangle', sd * (d.bL || 1.6), .3, d.bC || 900);
+    if (d.pad && s16 === 0) tn.forEach(function (n) { tone(tr, t, mf(n - 12), d.padT || 'triangle', sd * 15, .035, 1400, .25); });
+    if (d.st && d.st[s16] === 'x') tn.forEach(function (n) { tone(tr, t, mf(n), d.stT || 'sawtooth', sd * 1.1, .045, 2200); });
+    if (d.arp && d.arp[s16] === 'x') { var seq = [0, 1, 2, 1], n2 = tn[seq[tr.ai++ % 4]]; tone(tr, t, mf(n2 + 12), d.aT || 'square', sd * .9, .045, d.aC || 3000); }
+    if (d.mel) { var m = d.mel[step % d.mel.length]; if (m >= 0) tone(tr, t, mf(d.root + 12 * (1 + (d.mO || 0)) + dg(m)), d.mT || 'square', sd * (d.mL || 1.8), d.mV || .085, d.mC || 3500); }
+  }
+  function auTick() {
+    var c = AU.ctx; if (!c) return; var now = c.currentTime;
+    AU.tracks = AU.tracks.filter(function (tr) { if (tr.dead && now > tr.dead) { try { tr.out.disconnect(); } catch (e) { } return false; } return true; });
+    AU.tracks.forEach(function (tr) { if (tr.dead) return; var sd = 60 / tr.def.bpm / 4; if (!AU.on) { tr.next = now + .05; return; } if (tr.next < now) tr.next = now + .02; while (tr.next < now + .15) { auStep(tr, tr.step, tr.next, sd); tr.next += sd; tr.step++; } });
+  }
+  function auFade(tr, now) { tr.out.gain.cancelScheduledValues(now); tr.out.gain.setValueAtTime(tr.out.gain.value, now); tr.out.gain.linearRampToValueAtTime(0, now + .6); tr.dead = now + .7; }
+  function auPlay(idx) {
+    if (!AU.ctx) return; if (AU.cur && AU.cur.idx === idx && !AU.cur.dead) return;
+    var now = AU.ctx.currentTime; if (AU.cur && !AU.cur.dead) auFade(AU.cur, now);
+    var tr = { idx: idx, def: TRACKS[idx], out: AU.ctx.createGain(), step: 0, next: now + .08, ai: 0 };
+    tr.out.gain.setValueAtTime(0, now); tr.out.gain.linearRampToValueAtTime(1, now + .35); tr.out.connect(AU.master);
+    AU.tracks.push(tr); AU.cur = tr; if (!AU.iv) AU.iv = setInterval(auTick, 25);
+  }
+  function auStop() { if (!AU.ctx) return; var now = AU.ctx.currentTime; AU.tracks.forEach(function (tr) { if (!tr.dead) auFade(tr, now); }); AU.cur = null; }
+  function auToggle() { AU.on = !AU.on; try { localStorage.setItem('rt_sound', AU.on ? '1' : '0'); } catch (e) { } auUnlock(); if (AU.master) AU.master.gain.setTargetAtTime(AU.on ? .5 : 0, AU.ctx.currentTime, .05); sndIcon(); }
+  var SVG_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var SVG_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  function sndIcon() { if (el.snd) { el.snd.innerHTML = AU.on ? SVG_ON : SVG_OFF; el.snd.setAttribute('aria-label', AU.on ? 'Desligar som' : 'Ligar som'); } }
+  function trackFor(i) { var k = st.slides[i] && st.slides[i].key; if (k === 'card' || k === 'card2' || k === 'thanks') return 6; return Math.floor(i / 2) % 6; }
+
+  /* ============================================================
      PLAYER (estilo stories)
      ============================================================ */
   var st = { slides: [], i: 0, t0: 0, paused: false, pausedT: 0, raf: 0, D: null, files: {}, built: false };
@@ -698,16 +817,17 @@ var RETRO = (function () {
     var ov = document.createElement('div'); ov.className = 'rt-ov'; ov.id = 'rt-ov';
     ov.innerHTML = '<div class="rt-stage" id="rt-stage"><canvas id="rt-cv"></canvas><div class="rt-bars" id="rt-bars"></div>' +
       '<div class="rt-tap rt-tap-l" id="rt-tl"></div><div class="rt-tap rt-tap-r" id="rt-tr"></div>' +
-      '<button class="rt-x" id="rt-x" aria-label="Fechar">&times;</button><div class="rt-hint" id="rt-hint">Pausado</div>' +
-      '<div class="rt-cta" id="rt-cta"><div class="rt-nudge" id="rt-nudge"></div><div class="rt-row"><button class="rt-btn rt-share" id="rt-share">' + SVG_SHARE + '<span>Compartilhar nos Stories</span></button><button class="rt-btn rt-save" id="rt-save" aria-label="Salvar imagem">' + SVG_DL + '</button></div></div>' +
+      '<button class="rt-x" id="rt-x" aria-label="Fechar">&times;</button><button class="rt-snd" id="rt-snd"></button><div class="rt-hint" id="rt-hint">Pausado</div>' +
+      '<div class="rt-cta" id="rt-cta"><div class="rt-row"><button class="rt-btn rt-share" id="rt-share">' + SVG_SHARE + '<span class="rt-l1">Compartilhar nos Stories</span><span class="rt-l2"></span></button><button class="rt-btn rt-save" id="rt-save" aria-label="Salvar imagem">' + SVG_DL + '</button></div></div>' +
       '<div class="rt-loading" id="rt-load"><div class="rt-spin"></div><div>Preparando sua retrospectiva...</div></div></div>';
     document.body.appendChild(ov);
     var sh = document.createElement('div'); sh.className = 'rt-sheet'; sh.id = 'rt-sheet';
     sh.innerHTML = '<h4>Sua imagem está pronta</h4><img id="rt-sheet-img" alt="Retrospectiva"/><p>No celular, <b>toque e segure na imagem</b> e escolha <b>Salvar</b>. Depois é só postar nos stories e marcar a <b>' + CFG.handle + '</b>.</p><div class="rt-row"><a class="rt-btn rt-dl" id="rt-dl" download="retrospectiva-raphia.png">' + SVG_DL + '<span>Baixar imagem</span></a><button class="rt-btn rt-close2" id="rt-close2">Voltar</button></div>';
     document.body.appendChild(sh);
-    ['stage', 'cv', 'bars', 'tl', 'tr', 'x', 'hint', 'cta', 'nudge', 'share', 'save', 'load', 'sheet', 'sheet-img', 'dl', 'close2'].forEach(function (k) { el[k] = document.getElementById('rt-' + k); });
+    ['stage', 'cv', 'bars', 'tl', 'tr', 'x', 'snd', 'hint', 'cta', 'share', 'save', 'load', 'sheet', 'sheet-img', 'dl', 'close2'].forEach(function (k) { el[k] = document.getElementById('rt-' + k); });
     el.ov = ov; el.ctx = el.cv.getContext('2d');
     el.x.onclick = close;
+    el.snd.onclick = function (e) { e.stopPropagation(); auToggle(); }; sndIcon();
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     el.close2.onclick = function () { el.sheet.classList.remove('open'); resume(); };
     el.share.onclick = function (e) { e.stopPropagation(); shareCurrent(); };
@@ -715,7 +835,7 @@ var RETRO = (function () {
     tapZone(el.tl, -1); tapZone(el.tr, 1);
     window.addEventListener('resize', layout);
     document.addEventListener('keydown', function (e) { if (!el.ov.classList.contains('open')) return; if (e.key === 'ArrowRight' || e.key === ' ') go(st.i + 1); else if (e.key === 'ArrowLeft') go(st.i - 1); else if (e.key === 'Escape') close(); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else if (!el.sheet.classList.contains('open')) resume(); });
+    document.addEventListener('visibilitychange', function () { if (!el.ov.classList.contains('open')) return; if (document.hidden) { pause(); if (AU.ctx) AU.ctx.suspend(); } else { if (AU.ctx) AU.ctx.resume(); if (!el.sheet.classList.contains('open')) resume(); } });
   }
   function tapZone(z, dir) {
     var down = 0, held = false, tm = null;
@@ -740,9 +860,10 @@ var RETRO = (function () {
     if (i < 0) i = 0; if (i >= st.slides.length) { return; }
     st.i = i; st.t0 = now(); st.paused = false; el.hint.classList.remove('on');
     var sl = st.slides[i];
-    el.cta.classList.toggle('on', !!sl.share || !!sl.final);
-    if (sl.final) { el.nudge.textContent = 'Seu card do ano está esperando por você'; el.share.querySelector('span').textContent = 'Compartilhar meu card'; }
-    else if (sl.share) { el.nudge.textContent = sl.nudge || 'Esse merece ir pros seus stories'; el.share.querySelector('span').textContent = 'Compartilhar nos Stories'; }
+    el.cta.classList.remove('on'); el.share.classList.remove('nudge');
+    el.share.querySelector('.rt-l1').textContent = sl.final ? 'Compartilhar meu crachá' : 'Compartilhar nos Stories';
+    el.share.querySelector('.rt-l2').textContent = sl.final ? 'Seu crachá merece um story' : (sl.nudge || 'Posta e marca a ' + CFG.handle);
+    auPlay(trackFor(i));
     if (sl.share) prepFile(sl); if (sl.final) prepFile(cardSlide());
   }
   function cardSlide() { for (var i = 0; i < st.slides.length; i++) if (st.slides[i].key === 'card') return st.slides[i]; return st.slides[st.slides.length - 1]; }
@@ -756,8 +877,12 @@ var RETRO = (function () {
     sl.draw(ctx, t, T, st.D);
     el.stage.classList.toggle('light', !!sl.light);
     var bs = el.bars.children;
-    for (var i = 0; i < bs.length; i++) bs[i].firstChild.style.width = (i < st.i ? 100 : i > st.i ? 0 : clamp(t * 1000 / CFG.slideMs, 0, 1) * 100) + '%';
-    if (!st.paused && t * 1000 >= CFG.slideMs && st.i < st.slides.length - 1) go(st.i + 1);
+    var dur = (sl.share || sl.final) ? CFG.shareMs : CFG.slideMs, sh = !!(sl.share || sl.final);
+    for (var i = 0; i < bs.length; i++) bs[i].firstChild.style.width = (i < st.i ? 100 : i > st.i ? 0 : clamp(t * 1000 / dur, 0, 1) * 100) + '%';
+    // botao aparece discreto no rodape; a mensagem de incentivo entra depois de ~5s, dentro do proprio botao
+    if (sh && t >= 1.6 && !el.cta.classList.contains('on')) el.cta.classList.add('on');
+    if (sh && t >= 4.8 && !el.share.classList.contains('nudge')) el.share.classList.add('nudge');
+    if (!st.paused && t * 1000 >= dur && st.i < st.slides.length - 1) go(st.i + 1);
   }
   function renderPNG(sl) {
     var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'); x.textAlign = 'left';
@@ -789,6 +914,7 @@ var RETRO = (function () {
     el.sheet.classList.add('open');
   }
   function open(D) {
+    auUnlock();
     try { localStorage.setItem('rt_seen_' + CFG.year + '_' + (D.clientId || D.name), '1'); } catch (e) { }
     build(); loadLogos(); st.D = D; st.slides = buildSlides(D); st.files = {};
     el.ov.classList.add('open'); document.body.style.overflow = 'hidden'; layout(); bars();
@@ -804,7 +930,7 @@ var RETRO = (function () {
       loadCovers(D.firstCoverUrl ? [D.firstCoverUrl] : [], 'c_limit,w_1080,q_auto').then(function (a) { D.firstCover = a[0] || null; })
     ]);
   }
-  function close() { el.ov.classList.remove('open'); el.sheet.classList.remove('open'); cancelAnimationFrame(st.raf); document.body.style.overflow = ''; }
+  function close() { auStop(); el.ov.classList.remove('open'); el.sheet.classList.remove('open'); cancelAnimationFrame(st.raf); document.body.style.overflow = ''; }
   function fonts() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     var list = ['800 100px "Bricolage Grotesque"', '700 100px "Bricolage Grotesque"', '600 40px "Hanken Grotesk"', '700 40px "Hanken Grotesk"', '800 40px "Hanken Grotesk"', '700 30px "JetBrains Mono"'];
@@ -850,7 +976,7 @@ var RETRO = (function () {
     return Promise.all([CFG.loader(cid), getSettings(cid)]).then(function (r) { return compute({ name: name, clientId: cid, contents: r[0].contents, all: r[0].all, settings: r[1] || null }); });
   }
   function openForClient(clientId, name) {
-    build(); el.ov.classList.add('open'); layout(); el.load.style.display = 'flex'; document.body.style.overflow = 'hidden';
+    auUnlock(); build(); el.ov.classList.add('open'); layout(); el.load.style.display = 'flex'; document.body.style.overflow = 'hidden';
     loadClientData(clientId, name).then(function (D) {
       if (!D.total) { close(); if (typeof showToast === 'function') showToast('Ainda não há conteúdos de ' + CFG.year + ' para gerar a retrospectiva.', 'info'); return; }
       open(D);
@@ -897,13 +1023,13 @@ var RETRO = (function () {
 
   /* ---------- editor de fotos ---------- */
   var ED = null, edEl = {};
-  var SLOTS = [{ k: 'c0', l: 'Foto 1' }, { k: 'c1', l: 'Foto 2' }, { k: 'c2', l: 'Foto 3' }, { k: 'c3', l: 'Foto 4' }, { k: 'first', l: 'Capa do começo' }];
+  var SLOTS = [{ k: 'c0', l: 'Crachá' }, { k: 'c1', l: 'Clipe 1' }, { k: 'c2', l: 'Clipe 2' }, { k: 'c3', l: 'Clipe 3' }, { k: 'first', l: 'Polaroid' }];
   function buildEditor() {
     if (edEl.ov) return;
     var ov = document.createElement('div'); ov.className = 'rt-ed'; ov.id = 'rt-ed';
     ov.innerHTML = '<div class="rt-ed-box"><div class="rt-ed-hd"><div><div class="rt-ed-eb">Retrospectiva ' + CFG.year + ' · fotos e enquadramento</div><h3 id="rt-ed-name"></h3></div><button class="rt-ed-x" id="rt-ed-x">&times;</button></div>' +
       '<div class="rt-ed-body"><div class="rt-ed-left">' +
-      '<div class="rt-ed-label">1. Escolha o espaço <small>As fotos 1 a 4 vão nos cards finais. A capa aparece no slide "Vamos voltar pro começo de tudo".</small></div><div class="rt-slots" id="rt-slots"></div>' +
+      '<div class="rt-ed-label">1. Escolha o espaço <small>Crachá é a foto principal do card final. Os clipes ficam presos no comprovante. A polaroid aparece no slide do primeiro conteúdo do ano.</small></div><div class="rt-slots" id="rt-slots"></div>' +
       '<div class="rt-ed-frame"><div class="rt-ed-fwrap"><canvas id="rt-ed-cv" width="640" height="640"></canvas><div class="rt-ed-empty" id="rt-ed-fempty">Escolha uma foto da galeria abaixo</div></div>' +
       '<div class="rt-ed-tools"><div class="rt-ed-hint">Arraste a foto para ajustar a posição</div><label>Zoom <input type="range" id="rt-ed-zoom" min="1" max="3" step="0.01" value="1"></label><div class="rt-ed-tb"><button class="rt-ad-btn" id="rt-ed-center">Centralizar</button><button class="rt-ad-btn" id="rt-ed-rm">Remover foto</button></div></div></div>' +
       '<div class="rt-ed-label">2. Escolha a foto <small id="rt-ed-libn"></small></div><div class="rt-lib" id="rt-lib"></div>' +
