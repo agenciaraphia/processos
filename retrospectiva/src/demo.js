@@ -59,5 +59,5 @@ var DEMO = (function () {
     var p = PROFILES.filter(function (x) { return x.id === id; })[0] || PROFILES[0];
     return RETRO.compute({ name: p.o.name, clientId: id, contents: raw(id).contents, all: raw(id).all });
   }
-  return { PROFILES: PROFILES, data: data, install: install };
+  return { PROFILES: PROFILES, data: data, install: install, _raw: raw };
 })();
