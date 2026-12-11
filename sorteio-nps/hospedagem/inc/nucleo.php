@@ -8,15 +8,7 @@ date_default_timezone_set('America/Fortaleza');
 define('PASTA_DADOS', dirname(__DIR__) . '/dados');
 define('GUARDA', "<?php exit; ?>\n"); // impede que os arquivos de dados sejam lidos pelo navegador
 
-/* Algumas hospedagens não têm a extensão mbstring ligada */
-if (!function_exists('mb_substr')) {
-    function mb_substr($s, $inicio, $tam = null, $enc = null) { return $tam === null ? substr($s, $inicio) : substr($s, $inicio, $tam); }
-}
-if (!function_exists('mb_strlen')) {
-    function mb_strlen($s, $enc = null) { return strlen(utf8_decode($s)); }
-}
-
-/* ---------- sessão e acesso ---------- */
+/* ---------- sessão ---------- */
 function iniciar_sessao()
 {
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -30,7 +22,7 @@ function iniciar_sessao()
     session_start();
 }
 
-/* Página pública (sem senha). Só quem abriu o link …/?organizador=CHAVE pode sortear. */
+/* Página pública. Só quem abriu o link …/?organizador=CHAVE pode sortear. */
 function organizador()
 {
     return isset($_SESSION['org']) && $_SESSION['org'] === true;
@@ -76,7 +68,7 @@ function gravar_guardado($arquivo, $dados)
     }
 }
 
-/* Uma operação por vez: evita que dois cliques gravem resultados diferentes. */
+/* Uma operação por vez: dois cliques ao mesmo tempo nunca gravam resultados diferentes. */
 function com_trava($funcao)
 {
     $h = fopen(PASTA_DADOS . '/.trava', 'c');
@@ -108,104 +100,66 @@ function registrar_em(&$estado, $mensagem)
 }
 
 /* ---------- participantes e sorteio ----------
-   Concorre quem tem Nº na aba "Sorteio" da planilha.
-   impressão digital = SHA-256 das linhas "loja|n|nome|final do telefone (2 dígitos)" (ordem da planilha, separadas por \n)
-   Para cada loja (lista em ordem de Nº, N pessoas):
-     x = 8 primeiros dígitos hexadecimais de SHA-256("código|impressão digital|loja|j"), j = 0, 1, 2…
-     descarta x >= floor(2^32 / N) * N; posição = x mod N; posições repetidas são puladas.
-   A 1ª posição é o(a) ganhador(a); as seguintes, os suplentes. */
+   Concorrem todas as pessoas da aba "Sorteio" (repetidas já foram tiradas no build).
+   Cada loja: lista na ordem da planilha. O código do sorteio é gerado ao sortear a
+   1ª loja e guardado; com ele e a lista, o resultado de cada loja é sempre o mesmo:
+     x = 8 primeiros dígitos hexadecimais de SHA-256("código|lista|loja|j"), j = 0, 1, 2…
+     descarta x >= floor(2^32 / N) * N; posição sorteada = x mod N. */
 function participantes_por_loja($planilha)
 {
     $lojas = array();
-    $eleg = array();
     foreach ($planilha['participantes'] as $p) {
-        if (!isset($lojas[$p['loja']])) {
-            $lojas[$p['loja']] = array();
-        }
-        if (is_int($p['n'])) {
-            $lojas[$p['loja']][] = $p;
-            $eleg[] = $p;
-        }
+        $lojas[$p['loja']][] = $p;
     }
     foreach ($lojas as $nome => $arr) {
-        usort($arr, function ($a, $b) { return $a['n'] - $b['n']; });
+        usort($arr, function ($a, $b) { return $a['linha'] - $b['linha']; });
         $lojas[$nome] = $arr;
     }
-    return array($lojas, $eleg);
+    return $lojas;
 }
 
-function impressao_digital($eleg)
+function impressao_digital($lojas)
 {
     $linhas = array();
-    foreach ($eleg as $p) {
-        $linhas[] = $p['loja'] . '|' . $p['n'] . '|' . $p['nome'] . '|' . $p['tel'];
+    foreach ($lojas as $arr) {
+        foreach ($arr as $p) {
+            $linhas[] = $p['loja'] . '|' . $p['linha'] . '|' . $p['nome'] . '|' . $p['tel'];
+        }
     }
     return hash('sha256', implode("\n", $linhas));
 }
 
-function sortear_loja($codigo, $hash, $loja, $lista, $suplentes)
+function sortear_loja($codigo, $hash, $loja, $lista)
 {
     $n = count($lista);
-    if ($n === 0) {
-        return array();
-    }
-    $precisa = min($n, 1 + $suplentes);
     $limite = intdiv(4294967296, $n) * $n;
-    $posicoes = array();
-    $j = 0;
-    while (count($posicoes) < $precisa) {
+    for ($j = 0; ; $j++) {
         $x = hexdec(substr(hash('sha256', $codigo . '|' . $hash . '|' . $loja . '|' . $j), 0, 8));
-        $j++;
-        if ($x >= $limite) {
-            continue;
-        }
-        $i = $x % $n;
-        if (!in_array($i, $posicoes, true)) {
-            $posicoes[] = $i;
+        if ($x < $limite) {
+            $p = $lista[$x % $n];
+            return array('n' => $p['n'], 'nome' => $p['nome'], 'tel' => $p['tel'], 'linha' => $p['linha']);
         }
     }
-    $saida = array();
-    foreach ($posicoes as $k => $i) {
-        $p = $lista[$i];
-        $saida[] = array(
-            'posicao' => $k === 0 ? 'ganhador(a)' : 'suplente ' . $k,
-            'n' => $p['n'], 'nome' => $p['nome'], 'tel' => $p['tel'], 'obs' => $p['obs'], 'linha' => $p['linha'],
-        );
-    }
-    return $saida;
-}
-
-function descrever($sorteados)
-{
-    $partes = array();
-    foreach ($sorteados as $k => $p) {
-        $rotulo = $k === 0 ? 'ganhador(a)' : (count($sorteados) === 2 ? 'suplente' : $k . 'º suplente');
-        $partes[] = $rotulo . ' Nº ' . $p['n'] . ' ' . $p['nome'];
-    }
-    return implode('; ', $partes);
 }
 
 /* ---------- estado gravado no servidor ---------- */
-function carregar_estado($hash, $planilha, $n_eleg, $n_lojas)
+function carregar_estado($hash)
 {
     $arquivo = PASTA_DADOS . '/estado.php';
     $e = ler_guardado($arquivo);
     if (!$e) {
-        $e = array(
-            'versao' => 1, 'impressao_digital' => $hash, 'codigo' => novo_codigo(), 'suplentes' => 1,
-            'travado_em' => null, 'sorteios' => new stdClass(), 'historico' => array(), 'registro' => array(),
-        );
-        registrar_em($e, 'Sorteio preparado com a planilha “' . $planilha['arquivo'] . '”: ' . $n_eleg
-            . ' pessoas concorrendo em ' . $n_lojas . ' lojas (impressão digital ' . $hash . ').');
+        $e = array('versao' => 2, 'lista' => $hash, 'codigo' => null, 'iniciado_em' => null,
+            'sorteios' => new stdClass(), 'historico' => array(), 'registro' => array());
+        registrar_em($e, 'Sorteio preparado (lista ' . $hash . ').');
         gravar_guardado($arquivo, $e);
         $e = ler_guardado($arquivo);
-    } elseif ($e['impressao_digital'] !== $hash) {
+    } elseif (!isset($e['lista']) || $e['lista'] !== $hash) {
         if (empty($e['sorteios'])) {
-            $e['impressao_digital'] = $hash;
-            registrar_em($e, 'Lista de participantes atualizada no servidor (nova impressão digital ' . $hash . ').');
+            $e['lista'] = $hash;
+            registrar_em($e, 'Lista de participantes atualizada (lista ' . $hash . ').');
             gravar_guardado($arquivo, $e);
         } else {
-            $e['lista_mudou'] = true; // não grava: bloqueia novos sorteios até reiniciar
+            $e['lista_mudou'] = true; // bloqueia novos sorteios até reiniciar
         }
     }
     return $e;
@@ -220,10 +174,11 @@ function salvar_estado($e)
     gravar_guardado(PASTA_DADOS . '/estado.php', $e);
 }
 
-function estado_para_resposta($e)
+/* O que a tela precisa (o registro e o histórico ficam só no servidor) */
+function estado_publico($e)
 {
-    if (empty($e['sorteios'])) {
-        $e['sorteios'] = new stdClass();
-    }
-    return $e;
+    return array(
+        'sorteios' => empty($e['sorteios']) ? new stdClass() : $e['sorteios'],
+        'lista_mudou' => !empty($e['lista_mudou']),
+    );
 }
