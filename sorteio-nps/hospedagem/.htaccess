@@ -1,0 +1,6 @@
+# Sorteio Mini Salgados — não listar arquivos das pastas
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

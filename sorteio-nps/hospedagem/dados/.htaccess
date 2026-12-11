@@ -1,0 +1,8 @@
+# Pasta privada: o navegador não pode abrir nada daqui (só o PHP do sorteio lê)
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

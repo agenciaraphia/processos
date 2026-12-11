@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sorteio NPS 2026 – Mini Salgados NE</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="csrf" content="{{CSRF}}">
 <meta name="theme-color" content="#e60000">
 __FAVICONS__<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -321,7 +322,10 @@ tfoot td { font-weight: 700; background: var(--yellow-tint); position: sticky; b
 .footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: .88rem; }
 .footer .logo { height: 54px; width: auto; aspect-ratio: 347 / 165; filter: drop-shadow(0 8px 10px rgba(60, 0, 0, .35)); }
 
+.stage-alert { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: #ffe9e6; border: 1.5px solid #f8c6be; color: var(--brasa); font-weight: 600; font-size: .92rem; }
+.stage-alert .ico { margin-top: 1px; }
 .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; z-index: 50; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: .9rem; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .5); animation: toastIn 260ms var(--ease-out) both; }
+.toast.toast-err { background: var(--brasa); max-width: min(560px, 100% - 32px); border-radius: 18px; }
 
 /* ---------- Ata (só impressão) ---------- */
 .ata { display: none; }
@@ -390,6 +394,7 @@ __SPRITE__
       <div class="nav-links">
         <a class="nav-link" href="#lojas">Lojas</a>
         <a class="nav-link" href="#auditoria">Auditoria</a>
+        <a class="nav-link" href="index.php?sair=1">Sair</a>
         <button class="btn btn-yellow" type="button" data-action="ata"><svg class="ico" aria-hidden="true"><use href="#i-print"/></svg>Ata</button>
       </div>
     </nav>
@@ -405,9 +410,10 @@ __SPRITE__
         <div class="stage-body">
           <div class="stage-main">
             <div class="stage-head">
-              <h2 class="stage-loja" id="stage-loja">Loja</h2>
+              <h2 class="stage-loja" id="stage-loja">Carregando…</h2>
               <span class="stage-count" id="stage-count"></span>
             </div>
+            <p class="stage-alert" id="stage-alert" role="alert" hidden></p>
             <div class="reel" aria-hidden="true"><div class="reel-track" id="reel-track"></div></div>
             <div class="result" id="result" aria-live="polite"></div>
             <div class="stage-actions">
@@ -472,7 +478,7 @@ __SPRITE__
   <div class="wrap">
     <div class="audit-head">
       <h2 class="h2">Auditoria</h2>
-      <p>Tudo o que veio da planilha, a regra do sorteio e o registro do que foi feito nesta tela. Com a impressão digital e o código do sorteio, qualquer pessoa consegue refazer as contas e chegar aos mesmos ganhadores.</p>
+      <p>Tudo o que veio da planilha, a regra do sorteio e o registro gravado no servidor. Com a impressão digital e o código do sorteio, qualquer pessoa consegue refazer as contas e chegar aos mesmos ganhadores.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Dados da auditoria" id="tabs"></div>
     <div id="panels"></div>
@@ -488,12 +494,10 @@ __SPRITE__
 
 <div class="ata" id="ata"></div>
 
-<script type="application/json" id="dados">__DADOS__</script>
 <script>
 (function () {
   'use strict';
 
-  var D = JSON.parse(document.getElementById('dados').textContent);
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -502,10 +506,10 @@ __SPRITE__
   var plural = function (n, um, varios) { return n === 1 ? um : varios; };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var ico = function (id) { return '<svg class="ico" aria-hidden="true"><use href="#' + id + '"/></svg>'; };
+  var CSRF = ($('meta[name="csrf"]') || {}).content || '';
 
   /* ==========================================================
-     SHA-256 (implementação própria: funciona offline e em qualquer
-     navegador; o mesmo cálculo do hashlib.sha256 do Python)
+     SHA-256 (o mesmo cálculo do PHP no servidor e do Python)
      ========================================================== */
   var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   function sha256(msg) {
@@ -538,26 +542,24 @@ __SPRITE__
     }
     return H.map(function (v) { return ('00000000' + (v >>> 0).toString(16)).slice(-8); }).join('');
   }
-  window.__sha256 = sha256;
 
   /* ==========================================================
-     DADOS DA PLANILHA
-     Concorre quem tem Nº na aba "Sorteio" (regra da própria planilha).
+     SERVIDOR (api.php): sorteia e grava; esta página anima e confere
      ========================================================== */
-  var P = D.participantes;
-  P.forEach(function (p) { p.concorre = typeof p.n === 'number'; });
-  var ELEG = P.filter(function (p) { return p.concorre; });
-  var LOJAS = [], BY = {};
-  P.forEach(function (p) {
-    if (!BY[p.loja]) { BY[p.loja] = { todos: [], lista: [] }; LOJAS.push(p.loja); }
-    BY[p.loja].todos.push(p);
-    if (p.concorre) BY[p.loja].lista.push(p);
-  });
-  LOJAS.forEach(function (l) { BY[l].lista.sort(function (a, b) { return a.n - b.n; }); });
-  var CANON = ELEG.map(function (p) { return p.loja + '|' + p.n + '|' + p.nome + '|' + p.tel; }).join('\n');
-  var HASH = sha256(CANON);
-  var RESP_BY = {};
-  D.respostas.forEach(function (r) { RESP_BY[r.loja] = (RESP_BY[r.loja] || 0) + 1; });
+  function api(acao, corpo) {
+    var post = !!corpo;
+    var url = post ? 'api.php' : 'api.php?acao=' + acao;
+    var opts = post
+      ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF': CSRF }, body: JSON.stringify(Object.assign({ acao: acao }, corpo)) }
+      : { credentials: 'same-origin', cache: 'no-store' };
+    return fetch(url, opts).then(function (r) {
+      if (r.status === 401) { window.location.href = 'index.php'; throw new Error('Sua sessão expirou. Entre de novo.'); }
+      return r.json().then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.erro) || 'Erro no servidor (' + r.status + ').');
+        return j;
+      }, function () { throw new Error('O servidor não respondeu direito (' + r.status + '). Tente de novo.'); });
+    }, function () { throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.'); });
+  }
 
   /* ---------- formatos ---------- */
   function telFmt(d) {
@@ -574,54 +576,52 @@ __SPRITE__
   function dataBR(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (iso || ''); }
   function dataHora(iso) { return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
   function numBR(v) { return typeof v === 'number' ? v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : (v == null ? '' : String(v)); }
-  var PERIODO = D.periodo && D.periodo.length ? dataBR(D.periodo[0]) + ' a ' + dataBR(D.periodo[1]) : '';
-  $('#periodo').textContent = PERIODO || 'a pesquisa';
 
-  /* ==========================================================
-     ESTADO (guardado no navegador para não perder nada se a
-     página for recarregada no meio do sorteio)
-     ========================================================== */
-  var KEY = 'ms-sorteio-nps:' + HASH.slice(0, 16);
-  function novoCodigo() {
-    var b = new Uint8Array(8); crypto.getRandomValues(b);
-    return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').toUpperCase().match(/.{4}/g).join('-');
+  /* ---------- dados (vêm do servidor) ---------- */
+  var D, P, ELEG, LOJAS, BY, CANON, HASH, RESP_BY, PERIODO, CONC, T;
+  var S = null; // estado gravado no servidor
+  function preparar(planilha) {
+    D = planilha; P = D.participantes;
+    P.forEach(function (p) { p.concorre = typeof p.n === 'number'; });
+    ELEG = P.filter(function (p) { return p.concorre; });
+    LOJAS = []; BY = {};
+    P.forEach(function (p) {
+      if (!BY[p.loja]) { BY[p.loja] = { todos: [], lista: [] }; LOJAS.push(p.loja); }
+      BY[p.loja].todos.push(p);
+      if (p.concorre) BY[p.loja].lista.push(p);
+    });
+    LOJAS.forEach(function (l) { BY[l].lista.sort(function (a, b) { return a.n - b.n; }); });
+    CANON = ELEG.map(function (p) { return p.loja + '|' + p.n + '|' + p.nome + '|' + p.tel; }).join('\n');
+    HASH = sha256(CANON);
+    RESP_BY = {};
+    D.respostas.forEach(function (r) { RESP_BY[r.loja] = (RESP_BY[r.loja] || 0) + 1; });
+    PERIODO = D.periodo && D.periodo.length ? dataBR(D.periodo[0]) + ' a ' + dataBR(D.periodo[1]) : '';
+    CONC = LOJAS.map(function (l) {
+      var s = BY[l], rep = s.todos.filter(function (p) { return /respondeu 2 vezes/i.test(p.obs); }).length;
+      var fora = s.todos.filter(function (p) { return !p.concorre; }).length, resp = RESP_BY[l] || 0;
+      return { loja: l, respostas: resp, lista: s.todos.length, repetidas: rep, fora: fora, concorrem: s.lista.length, confere: resp === s.todos.length + rep };
+    });
+    Object.keys(RESP_BY).forEach(function (l) { if (!BY[l]) CONC.push({ loja: l, respostas: RESP_BY[l], lista: 0, repetidas: 0, fora: 0, concorrem: 0, confere: false }); });
+    T = CONC.reduce(function (a, r) { a.respostas += r.respostas; a.lista += r.lista; a.repetidas += r.repetidas; a.fora += r.fora; a.concorrem += r.concorrem; return a; }, { respostas: 0, lista: 0, repetidas: 0, fora: 0, concorrem: 0 });
   }
-  function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {}
-    return { v: 1, codigo: novoCodigo(), suplentes: 1, drawn: {}, log: [] };
-  }
-  var state = load();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  function locked() { return Object.keys(state.drawn).length > 0; }
-  function addLog(msg) { state.log.push({ t: new Date().toISOString(), msg: msg }); save(); if (renderLog) renderLog(); }
-  var renderLog = null;
-  if (!state.log.length) addLog('Lista carregada da planilha “' + D.arquivo + '”: ' + ELEG.length + ' pessoas concorrendo em ' + LOJAS.length + ' lojas (impressão digital ' + HASH + ').');
+  function sorteio(l) { return S && S.sorteios && S.sorteios[l] ? S.sorteios[l] : null; }
+  function picksOf(l) { var s = sorteio(l); return s ? s.sorteados : []; }
+  function locked() { return !!(S && S.travado_em); }
+  function pendentes() { return LOJAS.filter(function (l) { return !sorteio(l) && BY[l].lista.length; }); }
+  function nFeitas() { return LOJAS.filter(sorteio).length; }
 
-  /* ==========================================================
-     SORTEIO
-     Para cada loja, com N pessoas em ordem de Nº:
-       h = SHA-256(código | impressão digital | loja | j), j = 0, 1, 2…
-       x = 8 primeiros dígitos hexadecimais de h (0 a 4.294.967.295)
-       descarta x ≥ ⌊2³²/N⌋·N (evita favorecer alguém), posição = x mod N
-       posições repetidas são puladas; 1ª = ganhador(a), seguintes = suplentes
-     ========================================================== */
-  var memo = {};
-  function sortear(loja) {
-    var key = state.codigo + '#' + state.suplentes + '#' + loja;
-    if (memo[key]) return memo[key];
+  /* Recalcula no navegador, só para conferir o que o servidor gravou */
+  function calcular(loja) {
     var arr = BY[loja].lista, N = arr.length;
-    if (!N) return (memo[key] = []);
-    var need = Math.min(N, 1 + state.suplentes), lim = Math.floor(4294967296 / N) * N, picks = [], j = 0;
+    if (!N) return [];
+    var need = Math.min(N, 1 + S.suplentes), lim = Math.floor(4294967296 / N) * N, picks = [], j = 0;
     while (picks.length < need) {
-      var x = parseInt(sha256(state.codigo + '|' + HASH + '|' + loja + '|' + j).slice(0, 8), 16); j++;
+      var x = parseInt(sha256(S.codigo + '|' + HASH + '|' + loja + '|' + j).slice(0, 8), 16); j++;
       if (x >= lim) continue;
       var i = x % N;
       if (picks.indexOf(i) < 0) picks.push(i);
     }
-    return (memo[key] = picks.map(function (i) { return arr[i]; }));
-  }
-  function descreve(picks) {
-    return picks.map(function (p, k) { return (k ? (k === 1 && picks.length === 2 ? 'suplente' : k + 'º suplente') : 'ganhador(a)') + ' Nº ' + p.n + ' ' + p.nome; }).join('; ');
+    return picks.map(function (i) { return arr[i]; });
   }
 
   /* ==========================================================
@@ -629,22 +629,21 @@ __SPRITE__
      ========================================================== */
   var stage = $('#stage'), track = $('#reel-track'), result = $('#result');
   var drawBtn = $('#draw-btn'), nextBtn = $('#next-btn'), allBtn = $('#all-btn');
-  var current = LOJAS.filter(function (l) { return !state.drawn[l] && BY[l].lista.length; })[0] || LOJAS[0];
-  var busy = false, autoRun = false;
+  var current = null, busy = false, autoRun = false;
 
   function rows(names, win) { return names.map(function (n, i) { return '<div class="reel-row' + (i === win ? ' is-win' : '') + '">' + esc(n) + '</div>'; }).join(''); }
-  function reelIdle() { track.getAnimations && track.getAnimations().forEach(function (a) { a.cancel(); }); track.style.transform = ''; track.classList.add('is-idle'); track.innerHTML = rows(['', 'Quem será?', ''], -1); }
+  function reelIdle(txt) { track.getAnimations && track.getAnimations().forEach(function (a) { a.cancel(); }); track.style.transform = ''; track.classList.add('is-idle'); track.innerHTML = rows(['', txt || 'Quem será?', ''], -1); }
   function reelShow(name) { track.getAnimations && track.getAnimations().forEach(function (a) { a.cancel(); }); track.style.transform = ''; track.classList.remove('is-idle'); track.innerHTML = rows(['', name, ''], -1); track.children[1].style.color = 'var(--red)'; }
 
-  function spin(loja, winner, duration) {
+  function spin(loja, winnerName, duration) {
     return new Promise(function (resolve) {
       var arr = BY[loja].lista, L = 36, names = [];
       for (var i = 0; i < L; i++) names.push(arr[Math.floor(Math.random() * arr.length)].nome);
-      var W = L - 2; names[W] = winner.nome;
+      var W = L - 2; names[W] = winnerName;
       track.classList.remove('is-idle');
       track.style.transform = '';
       track.innerHTML = rows(names, -1);
-      if (mqReduce.matches || !track.animate) { reelShow(winner.nome); resolve(); return; }
+      if (mqReduce.matches || !track.animate) { reelShow(winnerName); resolve(); return; }
       var rowH = track.firstElementChild.getBoundingClientRect().height;
       var end = 'translateY(' + (-(W - 1) * rowH) + 'px)';
       var anim = track.animate(
@@ -673,28 +672,35 @@ __SPRITE__
     return h;
   }
 
-  function pendentes() { return LOJAS.filter(function (l) { return !state.drawn[l] && BY[l].lista.length; }); }
+  function renderAlert() {
+    var a = $('#stage-alert'), msg = '';
+    if (S.lista_mudou) msg = 'A planilha no servidor mudou depois que o sorteio começou. Para usar a lista nova, reinicie o sorteio na auditoria.';
+    else if (HASH !== S.impressao_digital) msg = 'A lista recebida não confere com a impressão digital gravada no servidor. Não continue: recarregue a página.';
+    a.hidden = !msg; a.innerHTML = msg ? ico('i-alert') + '<span>' + esc(msg) + '</span>' : '';
+    return !!msg;
+  }
 
   function renderButtons() {
-    var drawn = !!state.drawn[current], pend = pendentes();
-    drawBtn.hidden = drawn || !BY[current].lista.length;
-    $('#draw-label').textContent = 'Sortear ' + current;
+    var feito = !!sorteio(current), pend = pendentes(), bloqueado = renderAlert();
+    drawBtn.hidden = feito || !BY[current].lista.length;
+    $('#draw-label').textContent = busy ? 'Sorteando…' : 'Sortear ' + current;
     var prox = pend.filter(function (l) { return l !== current; })[0];
-    nextBtn.hidden = !drawn || !prox || autoRun;
+    nextBtn.hidden = !feito || !prox || autoRun;
     if (prox) $('#next-label').textContent = 'Próxima: ' + prox;
     allBtn.hidden = !pend.length && !autoRun;
     $('#all-label').textContent = autoRun ? 'Parar depois desta loja' : 'Sortear todas que faltam';
-    allBtn.querySelector('.ico') && allBtn.querySelector('.ico').remove();
+    var oldIco = allBtn.querySelector('.ico'); if (oldIco) oldIco.remove();
     allBtn.insertAdjacentHTML('afterbegin', ico(autoRun ? 'i-stop' : 'i-dice'));
     $('#done-note').hidden = pend.length > 0 || busy;
-    drawBtn.disabled = busy; nextBtn.disabled = busy;
+    drawBtn.disabled = busy || bloqueado; nextBtn.disabled = busy; allBtn.disabled = bloqueado && !autoRun;
   }
 
   function renderStage() {
     var s = BY[current];
     $('#stage-loja').textContent = current;
     $('#stage-count').textContent = s.lista.length + plural(s.lista.length, ' pessoa concorrendo', ' pessoas concorrendo');
-    if (state.drawn[current]) { var picks = sortear(current); reelShow(picks[0].nome); result.innerHTML = resultHTML(picks, false); }
+    var feito = sorteio(current);
+    if (feito) { reelShow(feito.sorteados[0].nome); result.innerHTML = resultHTML(feito.sorteados, false); }
     else { reelIdle(); result.innerHTML = s.lista.length ? '' : '<p class="note">Nenhuma pessoa com Nº nesta loja.</p>'; }
     renderButtons();
   }
@@ -705,29 +711,26 @@ __SPRITE__
     if (scroll) $('#topo .stage-wrap').scrollIntoView({ behavior: mqReduce.matches ? 'auto' : 'smooth', block: 'center' });
   }
 
-  function lockRules() {
-    if (locked()) return;
-    state.codigo = (state.codigo || '').trim() || novoCodigo();
-    memo = {};
-    addLog('Regras travadas para o sorteio: código “' + state.codigo + '”, ' + state.suplentes + ' ' + plural(state.suplentes, 'suplente', 'suplentes') + ' por loja, impressão digital ' + HASH + '.');
-  }
-
   function draw(fast) {
-    if (busy || state.drawn[current] || !BY[current].lista.length) return Promise.resolve();
+    if (busy || sorteio(current) || !BY[current].lista.length || renderAlert()) return Promise.resolve();
     var loja = current, N = BY[loja].lista.length;
-    lockRules();
-    var picks = sortear(loja);
-    state.drawn[loja] = { at: new Date().toISOString() };
-    save();
+    var corpo = { loja: loja };
+    if (!locked()) { corpo.codigo = codeInput.value.trim(); corpo.suplentes = +supSelect.value; }
     busy = true; stage.classList.add('is-spinning'); stage.classList.remove('celebrate');
-    result.innerHTML = ''; renderButtons(); renderRules(); renderGrid(true);
-    var dur = N === 1 ? 1200 : (fast ? 2300 : 4200);
-    return spin(loja, picks[0], dur).then(function () {
-      busy = false; stage.classList.remove('is-spinning');
-      result.innerHTML = resultHTML(picks, true);
-      addLog('Sorteio da loja ' + loja + ' (' + N + ' ' + plural(N, 'pessoa', 'pessoas') + '): ' + descreve(picks) + '.');
-      celebrate();
-      renderButtons(); renderGrid(); renderProgress(); refreshAudit();
+    result.innerHTML = ''; renderButtons(); renderGrid(true);
+    return api('sortear', corpo).then(function (r) {
+      S = r.estado; renderRules();
+      var picks = r.sorteados;
+      var dur = N === 1 ? 1200 : (fast ? 2300 : 4200);
+      return spin(loja, picks[0].nome, dur).then(function () {
+        busy = false; stage.classList.remove('is-spinning');
+        result.innerHTML = resultHTML(picks, true);
+        if (!r.ja_sorteada) celebrate();
+        renderButtons(); renderGrid(); renderProgress(); refreshAudit();
+      });
+    }).catch(function (err) {
+      busy = false; autoRun = false; stage.classList.remove('is-spinning');
+      toast(err.message, true); renderStage(); renderGrid();
     });
   }
 
@@ -768,19 +771,32 @@ __SPRITE__
     })();
   });
 
-  /* ---------- Regras (código e suplentes) ---------- */
-  var codeInput = $('#code-input'), supSelect = $('#sup-select');
+  /* ---------- Regras (código e suplentes), gravadas no servidor ---------- */
+  var codeInput = $('#code-input'), supSelect = $('#sup-select'), cfgTimer = null;
+  function novoCodigo() {
+    var b = new Uint8Array(8); crypto.getRandomValues(b);
+    return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').toUpperCase().match(/.{4}/g).join('-');
+  }
   function renderRules() {
-    codeInput.value = state.codigo; supSelect.value = String(state.suplentes);
+    if (document.activeElement !== codeInput) codeInput.value = S.codigo;
+    supSelect.value = String(S.suplentes);
     var l = locked();
     codeInput.disabled = l; supSelect.disabled = l; $('#code-gen').disabled = l; $('#code-gen').hidden = l;
     $('#lock-note').hidden = !l;
     var hs = $('#hash-short'); hs.textContent = HASH.slice(0, 8).toUpperCase() + '…' + HASH.slice(-8).toUpperCase(); hs.title = HASH;
   }
-  codeInput.addEventListener('input', function () { if (locked()) return; state.codigo = codeInput.value; memo = {}; save(); });
-  codeInput.addEventListener('blur', function () { if (locked()) return; state.codigo = codeInput.value.trim(); save(); });
-  $('#code-gen').addEventListener('click', function () { if (locked()) return; state.codigo = novoCodigo(); memo = {}; save(); renderRules(); });
-  supSelect.addEventListener('change', function () { if (locked()) return; state.suplentes = +supSelect.value; memo = {}; save(); });
+  function salvarRegras() {
+    clearTimeout(cfgTimer);
+    cfgTimer = setTimeout(function () {
+      if (locked()) return;
+      var codigo = codeInput.value.trim();
+      if (!codigo) return;
+      api('config', { codigo: codigo, suplentes: +supSelect.value }).then(function (r) { S = r.estado; renderRules(); }, function (err) { toast(err.message, true); });
+    }, 600);
+  }
+  codeInput.addEventListener('input', salvarRegras);
+  supSelect.addEventListener('change', salvarRegras);
+  $('#code-gen').addEventListener('click', function () { if (locked()) return; codeInput.value = novoCodigo(); salvarRegras(); });
 
   /* ==========================================================
      GRADE DE LOJAS
@@ -788,43 +804,32 @@ __SPRITE__
   var grid = $('#store-grid');
   function renderGrid(disable) {
     grid.innerHTML = LOJAS.map(function (l) {
-      var s = BY[l], d = state.drawn[l], w = d ? sortear(l)[0] : null, spinning = disable && l === current;
-      return '<button class="store' + (l === current ? ' is-current' : '') + (d ? ' is-drawn' : '') + '" type="button" data-loja="' + esc(l) + '"' + (disable ? ' disabled' : '') + '>' +
+      var s = BY[l], feito = sorteio(l), w = feito ? feito.sorteados[0] : null, spinning = disable && l === current;
+      return '<button class="store' + (l === current ? ' is-current' : '') + (feito ? ' is-drawn' : '') + '" type="button" data-loja="' + esc(l) + '"' + (disable ? ' disabled' : '') + '>' +
         '<span class="awning" aria-hidden="true"></span><span class="store-body">' +
         '<span class="store-name">' + esc(l) + '</span>' +
         '<span class="store-count">' + s.lista.length + plural(s.lista.length, ' pessoa concorrendo', ' pessoas concorrendo') + '</span>' +
-        (d && !spinning ? '<span class="store-win">' + ico('i-trophy') + esc(w.nome) + '<small>Nº ' + w.n + '</small></span>'
+        (feito && !spinning ? '<span class="store-win">' + ico('i-trophy') + esc(w.nome) + '<small>Nº ' + w.n + '</small></span>'
           : '<span class="store-wait">' + (spinning ? 'Sorteando…' : 'Aguardando sorteio') + '</span>') +
         '</span></button>';
     }).join('');
   }
   grid.addEventListener('click', function (e) { var b = e.target.closest('.store'); if (b && !busy) select(b.dataset.loja, true); });
-  function renderProgress() {
-    var n = LOJAS.filter(function (l) { return state.drawn[l]; }).length;
-    $('#progress').innerHTML = '<b class="tnum">' + n + '</b> de ' + LOJAS.length + ' lojas sorteadas';
-  }
+  function renderProgress() { $('#progress').innerHTML = '<b class="tnum">' + nFeitas() + '</b> de ' + LOJAS.length + ' lojas sorteadas'; }
 
   /* ==========================================================
      AUDITORIA
      ========================================================== */
-  var mostrarTel = false;
+  var mostrarTel = false, tabNow = 'como';
   function papel(p) {
-    if (!p.concorre || !state.drawn[p.loja]) return '';
-    var picks = sortear(p.loja), k = picks.indexOf(p);
-    return k === 0 ? '<span class="chip chip-win">Ganhador(a)</span>' : k > 0 ? '<span class="chip chip-sup">' + (picks.length === 2 ? 'Suplente' : k + 'º suplente') + '</span>' : '';
+    if (!p.concorre) return '';
+    var picks = picksOf(p.loja);
+    for (var k = 0; k < picks.length; k++) {
+      if (picks[k].n === p.n) return k === 0 ? '<span class="chip chip-win">Ganhador(a)</span>' : '<span class="chip chip-sup">' + (picks.length === 2 ? 'Suplente' : k + 'º suplente') + '</span>';
+    }
+    return '';
   }
   function lojaOptions() { return '<option value="">Todas as lojas</option>' + LOJAS.map(function (l) { return '<option>' + esc(l) + '</option>'; }).join(''); }
-  function conciliacao() {
-    return LOJAS.map(function (l) {
-      var s = BY[l], rep = s.todos.filter(function (p) { return /respondeu 2 vezes/i.test(p.obs); }).length;
-      var fora = s.todos.filter(function (p) { return !p.concorre; }).length, resp = RESP_BY[l] || 0;
-      return { loja: l, respostas: resp, lista: s.todos.length, repetidas: rep, fora: fora, concorrem: s.lista.length, confere: resp === s.todos.length + rep };
-    });
-  }
-  var CONC = conciliacao();
-  var T = CONC.reduce(function (a, r) { a.respostas += r.respostas; a.lista += r.lista; a.repetidas += r.repetidas; a.fora += r.fora; a.concorrem += r.concorrem; return a; }, { respostas: 0, lista: 0, repetidas: 0, fora: 0, concorrem: 0 });
-  // respostas de lojas que não aparecem na aba Sorteio (se houver)
-  Object.keys(RESP_BY).forEach(function (l) { if (!BY[l]) { CONC.push({ loja: l, respostas: RESP_BY[l], lista: 0, repetidas: 0, fora: 0, concorrem: 0, confere: false }); T.respostas += RESP_BY[l]; } });
 
   var PY = [
     '# conferir_sorteio.py  —  uso: python3 conferir_sorteio.py auditoria-sorteio.json',
@@ -850,21 +855,22 @@ __SPRITE__
     '    print("OK " if ok else "DIFERENTE ", r["loja"], "->", ", ".join(f"Nº {arr[i][\'n\']} {arr[i][\'nome\']}" for i in picks))'
   ].join('\n');
 
-  var TABS = [
-    { id: 'como', label: 'Como funciona' },
-    { id: 'part', label: 'Participantes', n: P.length },
-    { id: 'resp', label: 'Respostas', n: D.respostas.length },
-    { id: 'conc', label: 'Conferência por loja' },
-    { id: 'rank', label: 'Ranking NPS', n: D.ranking ? D.ranking.linhas.length : 0, skip: !D.ranking },
-    { id: 'pont', label: 'Pontos por loja', n: D.pontos ? D.pontos.linhas.length : 0, skip: !D.pontos },
-    { id: 'log', label: 'Registro' }
-  ].filter(function (t) { return !t.skip; });
-  var tabNow = 'como';
-  $('#tabs').innerHTML = TABS.map(function (t) {
-    return '<button class="tab" role="tab" type="button" id="tab-' + t.id + '" aria-controls="panel" aria-selected="' + (t.id === tabNow) + '" data-tab="' + t.id + '">' + esc(t.label) + (t.n != null ? '<span class="n tnum">' + t.n + '</span>' : '') + '</button>';
-  }).join('');
-  $('#panels').innerHTML = '<div class="panel" id="panel" role="tabpanel"></div>';
-  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (!b) return; tabNow = b.dataset.tab; $$('.tab').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); renderPanel(); });
+  function montarAbas() {
+    var tabs = [
+      { id: 'como', label: 'Como funciona' },
+      { id: 'part', label: 'Participantes', n: P.length },
+      { id: 'resp', label: 'Respostas', n: D.respostas.length },
+      { id: 'conc', label: 'Conferência por loja' },
+      { id: 'rank', label: 'Ranking NPS', n: D.ranking ? D.ranking.linhas.length : 0, skip: !D.ranking },
+      { id: 'pont', label: 'Pontos por loja', n: D.pontos ? D.pontos.linhas.length : 0, skip: !D.pontos },
+      { id: 'log', label: 'Registro' }
+    ].filter(function (t) { return !t.skip; });
+    $('#tabs').innerHTML = tabs.map(function (t) {
+      return '<button class="tab" role="tab" type="button" id="tab-' + t.id + '" aria-controls="panel" aria-selected="' + (t.id === tabNow) + '" data-tab="' + t.id + '">' + esc(t.label) + (t.n != null ? '<span class="n tnum">' + t.n + '</span>' : '') + '</button>';
+    }).join('');
+    $('#panels').innerHTML = '<div class="panel" id="panel" role="tabpanel"></div>';
+    $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (!b) return; tabNow = b.dataset.tab; $$('.tab').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); renderPanel(); });
+  }
 
   function table(cols, body, foot) {
     return '<div class="tbl"><table><thead><tr>' + cols.map(function (c) { return c.charAt(0) === '>' ? '<th class="num">' + c.slice(1) + '</th>' : '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + body + '</tbody>' + (foot || '') + '</table></div>';
@@ -876,10 +882,10 @@ __SPRITE__
   function bindFilters(fn) { ['f-q', 'f-loja', 'f-tel'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener(id === 'f-q' ? 'input' : 'change', fn); }); fn(); }
 
   function renderPanel() {
-    var el = $('#panel'); el.setAttribute('aria-labelledby', 'tab-' + tabNow);
-    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    var el = $('#panel'); if (!el) return;
+    el.setAttribute('aria-labelledby', 'tab-' + tabNow);
     if (tabNow === 'como') {
-      var nDrawn = LOJAS.filter(function (l) { return state.drawn[l]; }).length;
+      var hist = S.historico || [];
       el.innerHTML =
         '<div class="stats">' +
           '<div class="stat"><b class="tnum">' + D.respostas.length + '</b><span>respostas na aba Respostas</span></div>' +
@@ -893,16 +899,16 @@ __SPRITE__
           '<div class="box"><h3>Como o sorteio funciona</h3><ol class="steps">' +
             '<li><span><b>Quem concorre:</b> todas as pessoas com Nº na aba “Sorteio” da planilha, cada uma na sua loja. Quem respondeu 2 vezes aparece uma vez só. Quem está sem telefone não tem Nº e fica fora.</span></li>' +
             '<li><span><b>Impressão digital:</b> a lista inteira (loja, Nº, nome e telefone, na ordem da planilha) vira um código SHA-256. Se qualquer letra da lista mudar, esse código muda.</span></li>' +
-            '<li><span><b>Código do sorteio:</b> gerado na hora pelo navegador ou digitado (por exemplo, o 1º prêmio da Loteria Federal do dia). Ele trava no primeiro sorteio e não pode mais ser trocado.</span></li>' +
-            '<li><span><b>Escolha da pessoa:</b> para cada loja, calcula-se SHA-256 de “código | impressão digital | loja | tentativa”. Esse número aponta a posição na lista da loja (em ordem de Nº). As tentativas seguintes escolhem os suplentes.</span></li>' +
-            '<li><span><b>Conferência:</b> com a lista e o código, qualquer pessoa refaz as contas e chega aos mesmos nomes. Use o arquivo de auditoria e o script abaixo.</span></li>' +
+            '<li><span><b>Código do sorteio:</b> gerado na hora ou digitado (por exemplo, o 1º prêmio da Loteria Federal do dia). Ele trava no primeiro sorteio e não pode mais ser trocado.</span></li>' +
+            '<li><span><b>Escolha da pessoa:</b> o servidor calcula SHA-256 de “código | impressão digital | loja | tentativa”. Esse número aponta a posição na lista da loja (em ordem de Nº). As tentativas seguintes escolhem os suplentes. O resultado fica gravado e a loja não pode ser sorteada de novo.</span></li>' +
+            '<li><span><b>Conferência:</b> esta página refaz as contas no seu navegador e compara com o que o servidor gravou. Qualquer pessoa também pode refazer com o arquivo de auditoria e o script abaixo.</span></li>' +
           '</ol></div>' +
           '<div class="box"><h3>Dados deste sorteio</h3><div class="kv">' +
             '<div class="kv-item"><span>Planilha</span><div class="kv-val"><code>' + esc(D.arquivo) + ' · respostas de ' + esc(PERIODO) + '</code></div></div>' +
             '<div class="kv-item"><span>Impressão digital da lista (SHA-256)</span><div class="kv-val"><code>' + HASH + '</code><button class="icon-btn" type="button" data-copy="hash" aria-label="Copiar impressão digital">' + ico('i-copy') + '</button></div></div>' +
-            '<div class="kv-item"><span>Código do sorteio' + (locked() ? ' (travado)' : ' (ainda pode mudar)') + '</span><div class="kv-val"><code>' + esc(state.codigo) + '</code><button class="icon-btn" type="button" data-copy="code" aria-label="Copiar código do sorteio">' + ico('i-copy') + '</button></div></div>' +
-            '<div class="kv-item"><span>Suplentes por loja</span><div class="kv-val"><code>' + state.suplentes + '</code></div></div>' +
-            '<div class="kv-item"><span>Lojas sorteadas</span><div class="kv-val"><code>' + nDrawn + ' de ' + LOJAS.length + '</code></div></div>' +
+            '<div class="kv-item"><span>Código do sorteio' + (locked() ? ' (travado em ' + esc(dataHora(S.travado_em)) + ')' : ' (ainda pode mudar)') + '</span><div class="kv-val"><code>' + esc(S.codigo) + '</code><button class="icon-btn" type="button" data-copy="code" aria-label="Copiar código do sorteio">' + ico('i-copy') + '</button></div></div>' +
+            '<div class="kv-item"><span>Suplentes por loja</span><div class="kv-val"><code>' + S.suplentes + '</code></div></div>' +
+            '<div class="kv-item"><span>Lojas sorteadas (gravadas no servidor)</span><div class="kv-val"><code>' + nFeitas() + ' de ' + LOJAS.length + (hist.length ? ' · ' + hist.length + ' ' + plural(hist.length, 'reinício', 'reinícios') + ' no histórico' : '') + '</code></div></div>' +
           '</div>' +
           '<div class="row-btns">' +
             '<button class="btn btn-red btn-sm" type="button" data-action="verify">' + ico('i-shield') + 'Refazer as contas</button>' +
@@ -915,8 +921,8 @@ __SPRITE__
           '<p class="note">Baixe a “Auditoria (JSON)” e rode este script em Python 3, sem instalar nada. Ele recalcula a impressão digital e cada ganhador.</p>' +
           '<div class="row-btns"><button class="btn btn-line btn-sm" type="button" data-copy="py">' + ico('i-copy') + 'Copiar script</button></div>' +
           '<pre class="code">' + esc(PY) + '</pre></div>' +
-        '<p class="privacy">' + ico('i-lock') + '<span>Este arquivo tem nomes e telefones de clientes. Na tela os telefones aparecem mascarados. Não publique o HTML nem a auditoria em JSON; para divulgar, use a ata impressa.</span></p>' +
-        '<div class="danger-zone"><button class="btn btn-danger btn-sm" type="button" data-action="reset">' + ico('i-refresh') + 'Reiniciar sorteio</button><span>Apaga os resultados desta tela e gera um código novo. O registro guarda que houve reinício, com o código anterior.</span></div>';
+        '<p class="privacy">' + ico('i-lock') + '<span>Os nomes e telefones ficam no servidor, numa pasta protegida, e só aparecem para quem entra com a senha. Na tela os telefones aparecem mascarados. Não compartilhe a senha nem o arquivo de auditoria em JSON; para divulgar o resultado, use a ata.</span></p>' +
+        '<div class="danger-zone"><button class="btn btn-danger btn-sm" type="button" data-action="reset">' + ico('i-refresh') + 'Reiniciar sorteio</button><span>Guarda os resultados atuais no histórico do servidor e começa de novo com outro código. Nada é apagado.</span></div>';
     } else if (tabNow === 'part') {
       el.innerHTML = filtersHTML('<label class="check"><input type="checkbox" id="f-tel"' + (mostrarTel ? ' checked' : '') + '> Mostrar telefones completos</label>');
       bindFilters(function () {
@@ -951,12 +957,13 @@ __SPRITE__
       var numCol = tb.colunas.map(function (c, i) { return tb.linhas.length && tb.linhas.every(function (r) { return typeof r[i] === 'number' || r[i] === '' || r[i] == null; }); });
       el.innerHTML = table(tb.colunas.map(function (c, i) { return (numCol[i] ? '>' : '') + esc(c); }), tb.linhas.map(function (r) { return '<tr>' + r.map(function (v) { return typeof v === 'number' ? '<td class="num">' + numBR(v) + '</td>' : '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join(''));
     } else if (tabNow === 'log') {
-      el.innerHTML = '<p class="note" style="margin:0 0 12px">Tudo o que aconteceu nesta tela, do mais recente para o mais antigo. Fica salvo neste navegador.</p><ol class="log">' +
-        state.log.slice().reverse().map(function (x) { return '<li><time class="tnum" datetime="' + x.t + '">' + dataHora(x.t) + '</time><span>' + esc(x.msg) + '</span></li>'; }).join('') + '</ol>';
+      el.innerHTML = '<p class="note" style="margin:0 0 12px">Tudo o que aconteceu no sorteio, do mais recente para o mais antigo, com a hora do servidor. Fica gravado no servidor.</p><ol class="log">' +
+        (S.registro || []).slice().reverse().map(function (x) { return '<li><time class="tnum" datetime="' + esc(x.t) + '">' + dataHora(x.t) + '</time><span>' + esc(x.msg) + '</span></li>'; }).join('') + '</ol>';
     }
   }
-  renderLog = function () { if (tabNow === 'log' || tabNow === 'como') renderPanel(); };
-  function refreshAudit() { if (tabNow !== 'resp') renderPanel(); }
+  function refreshAudit() { if (tabNow === 'como' || tabNow === 'log' || tabNow === 'part') renderPanel(); }
+
+  function logServidor(msg) { api('registro', { msg: msg }).then(function (r) { S = r.estado; if (tabNow === 'log') renderPanel(); }, function () {}); }
 
   /* ---------- exportações ---------- */
   function baixar(nome, conteudo, tipo) {
@@ -966,78 +973,87 @@ __SPRITE__
   }
   function carimbo() { var d = new Date(); return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2); }
   function resultados() {
-    return LOJAS.filter(function (l) { return state.drawn[l]; }).map(function (l) {
-      return { loja: l, participantes: BY[l].lista.length, sorteado_em: state.drawn[l].at, sorteados: sortear(l).map(function (p, k) { return { posicao: k === 0 ? 'ganhador(a)' : 'suplente ' + k, n: p.n, nome: p.nome, telefone: p.tel, observacao: p.obs, linha_planilha: p.linha }; }) };
+    return LOJAS.filter(sorteio).map(function (l) {
+      var s = sorteio(l);
+      return { loja: l, participantes: s.participantes, sorteado_em: s.em, sorteados: s.sorteados.map(function (p) { return { posicao: p.posicao, n: p.n, nome: p.nome, telefone: p.tel, observacao: p.obs, linha_planilha: p.linha }; }) };
     });
   }
   function exportJSON() {
     var out = {
-      campanha: 'Sorteio da pesquisa NPS por loja – Mini Salgados NE', planilha: D.arquivo, periodo_respostas: D.periodo, lida_em: D.lido_em, exportado_em: new Date().toISOString(),
+      campanha: 'Sorteio da pesquisa NPS por loja – Mini Salgados NE', planilha: D.arquivo, periodo_respostas: D.periodo, exportado_em: new Date().toISOString(),
       regra: 'Concorre quem tem Nº na aba Sorteio. Uma pessoa por loja + suplentes. Respostas repetidas contam 1 vez; sem telefone não concorre.',
       algoritmo: 'impressao_digital = SHA-256 das linhas "loja|n|nome|telefone" (participantes que concorrem, na ordem da planilha, separadas por \\n). Para cada loja (lista em ordem de n): x = int(SHA-256("codigo|impressao_digital|loja|j")[:8], 16), j = 0,1,2…; descarta x >= floor(2^32/N)*N; posição = x mod N; posições repetidas são puladas.',
-      impressao_digital: HASH, codigo: state.codigo, suplentes: state.suplentes,
+      impressao_digital: S.impressao_digital, codigo: S.codigo, suplentes: S.suplentes, travado_em: S.travado_em,
       resultados: resultados(),
+      historico_de_reinicios: S.historico || [],
       conferencia_por_loja: CONC,
       participantes: P.map(function (p) { return { linha_planilha: p.linha, loja: p.loja, n: p.n, nome: p.nome, telefone: p.tel, observacao: p.obs, concorre: p.concorre }; }),
-      registro: state.log
+      registro: S.registro
     };
     baixar('auditoria-sorteio-' + carimbo() + '.json', JSON.stringify(out, null, 2), 'application/json');
-    addLog('Auditoria (JSON) baixada.');
+    logServidor('Auditoria (JSON) baixada.');
   }
   function csvCell(v) { v = v == null ? '' : String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function exportCSV() {
     var linhas = [['Loja', 'Pessoas concorrendo', 'Posição', 'Nº', 'Nome', 'Telefone', 'Observação', 'Sorteado em', 'Código do sorteio', 'Impressão digital']];
-    resultados().forEach(function (r) { r.sorteados.forEach(function (s) { linhas.push([r.loja, r.participantes, s.posicao, s.n, s.nome, telFmt(s.telefone), s.observacao, dataHora(r.sorteado_em), state.codigo, HASH]); }); });
+    resultados().forEach(function (r) { r.sorteados.forEach(function (s) { linhas.push([r.loja, r.participantes, s.posicao, s.n, s.nome, telFmt(s.telefone), s.observacao, dataHora(r.sorteado_em), S.codigo, S.impressao_digital]); }); });
     baixar('resultado-sorteio-' + carimbo() + '.csv', '\ufeff' + linhas.map(function (l) { return l.map(csvCell).join(';'); }).join('\r\n'), 'text/csv;charset=utf-8');
-    addLog('Resultado (CSV) baixado.');
+    logServidor('Resultado (CSV) baixado.');
   }
   function buildAta() {
+    if (!S) return;
     var res = LOJAS.map(function (l) {
-      var d = state.drawn[l], picks = d ? sortear(l) : [];
-      return '<tr><td>' + esc(l) + '</td><td class="num">' + BY[l].lista.length + '</td><td>' + (d ? '<b>' + esc(picks[0].nome) + '</b> (Nº ' + picks[0].n + ')' : 'não sorteada') + '</td><td class="tnum">' + (d ? telMask(picks[0].tel) : '') + '</td><td>' + picks.slice(1).map(function (p) { return esc(p.nome) + ' (Nº ' + p.n + ')'; }).join('<br>') + '</td><td class="tnum">' + (d ? dataHora(d.at) : '') + '</td></tr>';
+      var s = sorteio(l), picks = s ? s.sorteados : [];
+      return '<tr><td>' + esc(l) + '</td><td class="num">' + BY[l].lista.length + '</td><td>' + (s ? '<b>' + esc(picks[0].nome) + '</b> (Nº ' + picks[0].n + ')' : 'não sorteada') + '</td><td class="tnum">' + (s ? telMask(picks[0].tel) : '') + '</td><td>' + picks.slice(1).map(function (p) { return esc(p.nome) + ' (Nº ' + p.n + ')'; }).join('<br>') + '</td><td class="tnum">' + (s ? dataHora(s.em) : '') + '</td></tr>';
     }).join('');
     $('#ata').innerHTML = '<svg class="logo" viewBox="0 0 347 165" role="img" aria-label="Mini Salgados NE"><use href="#s-logo"/></svg>' +
       '<h1>Ata do sorteio – Pesquisa NPS por loja</h1><p>Mini Salgados NE · documento gerado em ' + dataHora(new Date().toISOString()) + '</p>' +
-      '<h2>Regras</h2><p>Uma pessoa sorteada por loja, com ' + state.suplentes + ' ' + plural(state.suplentes, 'suplente', 'suplentes') + ', entre quem respondeu a pesquisa de ' + esc(PERIODO) + ' (planilha “' + esc(D.arquivo) + '”). Concorrem as ' + ELEG.length + ' pessoas com Nº na aba Sorteio. ' + T.repetidas + ' pessoas responderam 2 vezes e contam uma vez; ' + T.fora + ' sem telefone não concorrem. Total de respostas: ' + D.respostas.length + '.</p>' +
-      '<h2>Dados para conferência</h2><p>Impressão digital da lista (SHA-256): <code>' + HASH + '</code><br>Código do sorteio: <code>' + esc(state.codigo) + '</code></p>' +
-      '<p>Para cada loja, a posição sorteada vem de SHA-256(código | impressão digital | loja | tentativa), sem favorecer ninguém. Com a mesma lista e o mesmo código, o resultado é sempre o mesmo.</p>' +
+      '<h2>Regras</h2><p>Uma pessoa sorteada por loja, com ' + S.suplentes + ' ' + plural(S.suplentes, 'suplente', 'suplentes') + ', entre quem respondeu a pesquisa de ' + esc(PERIODO) + ' (planilha “' + esc(D.arquivo) + '”). Concorrem as ' + ELEG.length + ' pessoas com Nº na aba Sorteio. ' + T.repetidas + ' pessoas responderam 2 vezes e contam uma vez; ' + T.fora + ' sem telefone não concorrem. Total de respostas: ' + D.respostas.length + '.</p>' +
+      '<h2>Dados para conferência</h2><p>Impressão digital da lista (SHA-256): <code>' + esc(S.impressao_digital) + '</code><br>Código do sorteio: <code>' + esc(S.codigo) + '</code>' + (S.travado_em ? ' (travado em ' + esc(dataHora(S.travado_em)) + ')' : '') + '</p>' +
+      '<p>Para cada loja, a posição sorteada vem de SHA-256(código | impressão digital | loja | tentativa), sem favorecer ninguém. Com a mesma lista e o mesmo código, o resultado é sempre o mesmo.' + ((S.historico || []).length ? ' Houve ' + S.historico.length + ' ' + plural(S.historico.length, 'reinício', 'reinícios') + ' antes deste resultado; os resultados anteriores estão guardados no histórico do servidor.' : '') + '</p>' +
       '<h2>Resultado</h2><table><thead><tr><th>Loja</th><th>Concorrendo</th><th>Ganhador(a)</th><th>Telefone</th><th>Suplente(s)</th><th>Sorteado em</th></tr></thead><tbody>' + res + '</tbody></table>' +
       '<div class="sign"><div>Responsável pelo sorteio</div><div>Testemunha</div></div>';
   }
-  function printAta() { buildAta(); addLog('Ata impressa.'); window.print(); }
+  function printAta() { buildAta(); logServidor('Ata impressa.'); window.print(); }
   window.addEventListener('beforeprint', buildAta);
 
-  function toast(msg) { var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); }
+  function toast(msg, erro) {
+    var t = document.createElement('div'); t.className = 'toast' + (erro ? ' toast-err' : ''); t.setAttribute('role', erro ? 'alert' : 'status'); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, erro ? 5000 : 2200);
+  }
   function copiar(txt, ok) {
     var done = function () { toast(ok); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
     function fallback() { var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
   }
   function verificar() {
-    var okHash = sha256(CANON) === HASH;
-    var feitos = LOJAS.filter(function (l) { return state.drawn[l]; });
-    memo = {};
-    var refeitos = feitos.map(function (l) { return l + ': ' + sortear(l).map(function (p) { return 'Nº ' + p.n; }).join(', '); });
-    addLog('Contas refeitas na tela: lista ' + (okHash ? 'confere' : 'NÃO confere') + ' com a impressão digital; ' + feitos.length + ' resultado(s) recalculado(s).');
+    var okHash = sha256(CANON) === S.impressao_digital;
+    var feitos = LOJAS.filter(sorteio), diferentes = [];
+    feitos.forEach(function (l) {
+      var calc = calcular(l).map(function (p) { return p.n; }).join(','), salvo = sorteio(l).sorteados.map(function (p) { return p.n; }).join(',');
+      if (calc !== salvo) diferentes.push(l);
+    });
+    var ok = okHash && !diferentes.length;
     var out = $('#verify-out');
-    if (!out) return;
-    out.className = 'verify-out ' + (okHash ? 'ok' : 'bad');
-    out.textContent = okHash
-      ? 'A lista confere com a impressão digital. ' + (feitos.length ? 'Os ' + feitos.length + ' resultados foram recalculados a partir do código: ' + refeitos.join(' · ') + '.' : 'Nenhuma loja sorteada ainda.')
-      : 'A lista NÃO confere com a impressão digital. Não continue o sorteio.';
+    out.className = 'verify-out ' + (ok ? 'ok' : 'bad');
+    out.textContent = !okHash ? 'A lista NÃO confere com a impressão digital gravada no servidor. Não continue o sorteio.'
+      : diferentes.length ? 'Atenção: o resultado gravado não confere com o cálculo em: ' + diferentes.join(', ') + '.'
+      : feitos.length ? 'Tudo confere: a lista bate com a impressão digital e os ' + feitos.length + ' resultados gravados no servidor são os mesmos que o seu navegador calculou agora.'
+      : 'A lista confere com a impressão digital. Nenhuma loja sorteada ainda.';
+    logServidor('Contas refeitas no navegador: ' + (ok ? 'tudo confere' : 'DIVERGÊNCIA') + ' (' + feitos.length + ' ' + plural(feitos.length, 'loja', 'lojas') + ').');
   }
   function reiniciar() {
-    if (!locked()) { toast('Nenhuma loja foi sorteada ainda.'); return; }
-    if (!window.confirm('Reiniciar apaga os resultados desta tela e gera um código novo. O registro guarda o reinício e o código anterior. Continuar?')) return;
-    var antes = LOJAS.filter(function (l) { return state.drawn[l]; }).map(function (l) { return l + ' → Nº ' + sortear(l)[0].n; }).join(', ');
-    var cod = state.codigo;
-    state.drawn = {}; state.codigo = novoCodigo(); memo = {};
-    addLog('Sorteio reiniciado. Código anterior “' + cod + '”; resultados descartados: ' + antes + '.');
-    current = LOJAS[0]; renderAll();
+    if (!locked() && !nFeitas()) { toast('Nenhuma loja foi sorteada ainda.'); return; }
+    var resp = window.prompt('Reiniciar guarda os resultados atuais no histórico e começa de novo com outro código.\nPara confirmar, digite REINICIAR:');
+    if (resp == null) return;
+    api('reiniciar', { confirmacao: resp.trim().toUpperCase() }).then(function (r) {
+      S = r.estado; current = LOJAS[0]; renderAll(); toast('Sorteio reiniciado. Os resultados anteriores ficaram no histórico.');
+    }, function (err) { toast(err.message, true); });
   }
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-action]'), c = e.target.closest('[data-copy]');
+    if (!S) return;
     if (a) {
       var act = a.dataset.action;
       if (act === 'ata') printAta(); else if (act === 'json') exportJSON(); else if (act === 'csv') exportCSV(); else if (act === 'verify') verificar(); else if (act === 'reset') reiniciar();
@@ -1045,13 +1061,39 @@ __SPRITE__
     if (c) {
       var k = c.dataset.copy;
       if (k === 'hash') copiar(HASH, 'Impressão digital copiada');
-      else if (k === 'code') copiar(state.codigo, 'Código do sorteio copiado');
+      else if (k === 'code') copiar(S.codigo, 'Código do sorteio copiado');
       else if (k === 'py') copiar(PY, 'Script copiado');
     }
   });
 
   function renderAll() { renderRules(); renderStage(); renderGrid(); renderProgress(); renderPanel(); }
-  renderAll();
+
+  /* Se o sorteio estiver aberto em outro aparelho, acompanha as mudanças */
+  function atualizar() {
+    if (busy || document.hidden || !S) return;
+    api('estado&so_estado=1').then(function (r) {
+      var antes = JSON.stringify([S.sorteios, S.codigo, S.suplentes, S.travado_em, (S.registro || []).length]);
+      var depois = JSON.stringify([r.estado.sorteios, r.estado.codigo, r.estado.suplentes, r.estado.travado_em, (r.estado.registro || []).length]);
+      if (antes === depois || busy) return;
+      S = r.estado; renderRules(); renderStage(); renderGrid(); renderProgress(); refreshAudit();
+    }, function () {});
+  }
+
+  /* ---------- início ---------- */
+  reelIdle('Carregando…');
+  drawBtn.disabled = true; allBtn.disabled = true;
+  api('estado').then(function (r) {
+    preparar(r.planilha); S = r.estado;
+    $('#periodo').textContent = PERIODO || 'a pesquisa';
+    current = pendentes()[0] || LOJAS[0];
+    montarAbas(); renderAll();
+    setInterval(atualizar, 15000);
+    document.addEventListener('visibilitychange', atualizar);
+  }, function (err) {
+    reelIdle('Não foi possível carregar');
+    $('#stage-loja').textContent = 'Erro';
+    var a = $('#stage-alert'); a.hidden = false; a.innerHTML = ico('i-alert') + '<span>' + esc(err.message) + '</span>';
+  });
 })();
 </script>
 </body>
