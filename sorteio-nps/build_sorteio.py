@@ -2,12 +2,13 @@
 """Gera o pacote do sorteio para hospedar (HostGator ou qualquer hospedagem com PHP 7+).
 
 Uso:
-    python3 build_sorteio.py <planilha.xlsx> <pasta_saida> [--chave CHAVE]
+    python3 build_sorteio.py <planilha.xlsx> <pasta_saida> [--chave CHAVE] [--excluir "Loja A,Loja B"]
 
 Cria <pasta_saida>/sorteio/ e <pasta_saida>/sorteio-hostgator.zip, prontos para
 subir em public_html.
 
-- Concorrem todas as pessoas da aba "Sorteio" (com ou sem Nº/telefone).
+- Concorrem todas as pessoas da aba "Sorteio" (com ou sem Nº/telefone),
+  menos as lojas passadas em --excluir.
   Telefone repetido conta uma vez só (fica a primeira linha).
 - Os telefones são cortados AQUI: só os 2 últimos dígitos vão para o pacote.
 - A página é pública: qualquer pessoa acompanha. Só quem abre o link de
@@ -43,13 +44,15 @@ def txt(v):
     return str(v).strip()
 
 
-def ler_participantes(xlsx):
+def ler_participantes(xlsx, excluir=()):
     wb = openpyxl.load_workbook(xlsx, data_only=True)
     if 'Sorteio' not in wb.sheetnames:
         sys.exit(f'Aba "Sorteio" não encontrada. Abas: {wb.sheetnames}')
     participantes, vistos, repetidos = [], {}, []
     for linha, r in enumerate(wb['Sorteio'].iter_rows(min_row=2, values_only=True), start=2):
         if not any(v not in (None, '') for v in r) or not txt(r[0]) or not txt(r[2]):
+            continue
+        if txt(r[0]) in excluir:  # loja fora do sorteio
             continue
         fone = re.sub(r'\D', '', txt(r[3]))
         if fone and fone in vistos:  # mesmo telefone: conta uma vez só
@@ -85,9 +88,15 @@ def main():
     ap.add_argument('planilha')
     ap.add_argument('saida')
     ap.add_argument('--chave', help='chave do link de organizador (se omitida, uma chave aleatória é gerada)')
+    ap.add_argument('--excluir', default='', help='lojas fora do sorteio, separadas por vírgula (ex.: "Sapiranga,Curió")')
     a = ap.parse_args()
 
-    participantes, repetidos = ler_participantes(a.planilha)
+    excluir = [l.strip() for l in a.excluir.split(',') if l.strip()]
+    wb_lojas = {txt(r[0]) for r in openpyxl.load_workbook(a.planilha, data_only=True)['Sorteio'].iter_rows(min_row=2, values_only=True) if r and r[0]}
+    faltando = [l for l in excluir if l not in wb_lojas]
+    if faltando:
+        sys.exit(f'Loja(s) não encontrada(s) na aba Sorteio: {faltando}. Lojas: {sorted(wb_lojas)}')
+    participantes, repetidos = ler_participantes(a.planilha, excluir)
     chave = a.chave or chave_aleatoria()
 
     lojas_html = open(LOJAS_HTML, encoding='utf-8').read()
@@ -125,6 +134,8 @@ def main():
     print(f'OK: {zip_path} ({os.path.getsize(zip_path) // 1024} KB)')
     print(f'    {len(participantes)} pessoas concorrendo em {len(lojas)} lojas ({sem_tel} sem telefone) · '
           f'telefones repetidos tirados: {len(repetidos)}')
+    if excluir:
+        print(f'    lojas fora do sorteio: {", ".join(excluir)}')
     for linha, nome, orig in repetidos:
         print(f'      linha {linha} ({nome}) repete o telefone da linha {orig}')
     print(f'    LINK DO ORGANIZADOR: https://SEU-DOMINIO/sorteio/?organizador={chave}')
