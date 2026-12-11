@@ -1,5 +1,5 @@
 <?php
-/* Núcleo do sorteio: sessão, senha, arquivos protegidos e cálculo do sorteio.
+/* Núcleo do sorteio: sessão, organizador(a), arquivos protegidos e cálculo do sorteio.
    Compatível com PHP 7.0 ou mais novo. */
 defined('SORTEIO') or exit;
 require __DIR__ . '/config.php';
@@ -30,9 +30,15 @@ function iniciar_sessao()
     session_start();
 }
 
-function logado()
+/* Página pública (sem senha). Só quem abriu o link …/?organizador=CHAVE pode sortear. */
+function organizador()
 {
-    return isset($_SESSION['ok']) && $_SESSION['ok'] === true;
+    return isset($_SESSION['org']) && $_SESSION['org'] === true;
+}
+
+function chave_confere($chave)
+{
+    return hash_equals(ORGANIZADOR_HASH, hash('sha256', (string) $chave));
 }
 
 function csrf()
@@ -41,17 +47,6 @@ function csrf()
         $_SESSION['csrf'] = bin2hex(random_bytes(16));
     }
     return $_SESSION['csrf'];
-}
-
-/* SENHA_HASH = pbkdf2$sha256$iterações$sal$hash (gerado pelo build_sorteio.py) */
-function senha_confere($senha)
-{
-    $p = explode('$', SENHA_HASH);
-    if (count($p) !== 5 || $p[0] !== 'pbkdf2') {
-        return false;
-    }
-    $calc = hash_pbkdf2($p[1], $senha, $p[3], (int) $p[2], 64);
-    return hash_equals($p[4], $calc);
 }
 
 /* ---------- arquivos de dados protegidos ---------- */
@@ -114,7 +109,7 @@ function registrar_em(&$estado, $mensagem)
 
 /* ---------- participantes e sorteio ----------
    Concorre quem tem Nº na aba "Sorteio" da planilha.
-   impressão digital = SHA-256 das linhas "loja|n|nome|telefone" (ordem da planilha, separadas por \n)
+   impressão digital = SHA-256 das linhas "loja|n|nome|final do telefone (2 dígitos)" (ordem da planilha, separadas por \n)
    Para cada loja (lista em ordem de Nº, N pessoas):
      x = 8 primeiros dígitos hexadecimais de SHA-256("código|impressão digital|loja|j"), j = 0, 1, 2…
      descarta x >= floor(2^32 / N) * N; posição = x mod N; posições repetidas são puladas.

@@ -2,17 +2,21 @@
 """Gera o pacote do sorteio para hospedar (HostGator ou qualquer hospedagem com PHP 7+).
 
 Uso:
-    python3 build_sorteio.py <planilha.xlsx> <pasta_saida> [--senha SENHA]
+    python3 build_sorteio.py <planilha.xlsx> <pasta_saida> [--chave CHAVE]
 
 Cria <pasta_saida>/sorteio/ e <pasta_saida>/sorteio-hostgator.zip, prontos para
-subir em public_html. Sem --senha, gera uma senha aleatória e mostra no final.
+subir em public_html.
 
-Lê as abas "Sorteio" (participantes), "Respostas", "Ranking NPS" e "Pontos por
-loja". Os dados vão para sorteio/dados/planilha.php, numa pasta que o navegador
-não consegue abrir; o sorteador só mostra os dados depois do login.
+A página é pública (sem senha): qualquer pessoa acompanha o sorteio e a
+auditoria. Só quem abre o link de organizador (…/sorteio/?organizador=CHAVE)
+consegue sortear, mudar o código ou reiniciar. Sem --chave, uma chave
+aleatória é gerada e mostrada no final.
 
-ATENÇÃO: o pacote gerado contém nomes e telefones de clientes (LGPD) e o hash
-da senha. Não faça commit dele.
+Os telefones são cortados AQUI: só os 2 últimos dígitos vão para o pacote.
+O telefone completo não chega ao servidor nem ao navegador.
+
+ATENÇÃO: o pacote contém nomes de clientes e o hash da chave do organizador.
+Não faça commit dele.
 """
 import argparse
 import datetime as dt
@@ -81,7 +85,8 @@ def ler_planilha(xlsx):
         n = num(r[1])
         participantes.append({
             'linha': linha, 'loja': txt(r[0]), 'n': n if isinstance(n, int) else None,
-            'nome': txt(r[2]), 'tel': re.sub(r'\D', '', txt(r[3])), 'obs': txt(r[4]) if len(r) > 4 else '',
+            # só os 2 últimos dígitos do telefone (o número completo não sai da planilha)
+            'nome': txt(r[2]), 'tel': re.sub(r'\D', '', txt(r[3]))[-2:], 'obs': txt(r[4]) if len(r) > 4 else '',
         })
     respostas = []
     for linha, r in linhas(wb['Respostas']):
@@ -105,17 +110,9 @@ def ler_planilha(xlsx):
     }
 
 
-def hash_senha(senha):
-    sal = secrets.token_hex(16)
-    it = 200000
-    dk = hashlib.pbkdf2_hmac('sha256', senha.encode('utf-8'), sal.encode('ascii'), it).hex()
-    return f'pbkdf2$sha256${it}${sal}${dk}'
-
-
-def senha_aleatoria():
-    alfa = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'
-    blocos = [''.join(secrets.choice(alfa) for _ in range(4)) for _ in range(3)]
-    return 'Coxito-' + '-'.join(blocos)
+def chave_aleatoria():
+    alfa = 'abcdefghjkmnpqrstuvwxyz23456789'
+    return '-'.join(''.join(secrets.choice(alfa) for _ in range(5)) for _ in range(4))
 
 
 def preencher(caminho, trocas):
@@ -131,16 +128,15 @@ def main():
     ap = argparse.ArgumentParser(description='Gera o pacote do sorteio para hospedagem.')
     ap.add_argument('planilha')
     ap.add_argument('saida')
-    ap.add_argument('--senha', help='senha de acesso (se omitida, uma senha aleatória é gerada)')
+    ap.add_argument('--chave', help='chave do link de organizador (se omitida, uma chave aleatória é gerada)')
     a = ap.parse_args()
 
     dados = ler_planilha(a.planilha)
-    senha = a.senha or senha_aleatoria()
+    chave = a.chave or chave_aleatoria()
 
     lojas_html = open(LOJAS_HTML, encoding='utf-8').read()
     sprite = re.search(r'<svg width="0" height="0".*?\n</svg>', lojas_html, re.S).group(0)
     favicons = ''.join(re.findall(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>\n', lojas_html))
-    logo = re.search(r'<symbol id="s-logo"[^>]*><image href="([^"]+)"', sprite).group(1)
 
     destino = os.path.join(os.path.abspath(a.saida), 'sorteio')
     if os.path.exists(destino):
@@ -153,12 +149,10 @@ def main():
 
     open(os.path.join(destino, 'inc', 'app.html'), 'w', encoding='utf-8').write(
         preencher(os.path.join(AQUI, 'sorteio.template.html'), [('__FAVICONS__', favicons), ('__SPRITE__', sprite)]))
-    open(os.path.join(destino, 'inc', 'login.html'), 'w', encoding='utf-8').write(
-        preencher(os.path.join(AQUI, 'login.template.html'), [('__FAVICONS__', favicons), ('__LOGO__', logo)]))
     open(os.path.join(destino, 'inc', 'config.php'), 'w', encoding='utf-8').write(
-        "<?php\n/* Configuração do sorteio. Para trocar a senha, gere o pacote de novo com --senha. */\n"
+        "<?php\n/* Configuração do sorteio. Para trocar a chave do organizador, gere o pacote de novo com --chave. */\n"
         "defined('SORTEIO') or exit;\n"
-        f"define('SENHA_HASH', '{hash_senha(senha)}');\n")
+        f"define('ORGANIZADOR_HASH', '{hashlib.sha256(chave.encode('utf-8')).hexdigest()}');\n")
     open(os.path.join(destino, 'dados', 'planilha.php'), 'w', encoding='utf-8').write(
         GUARDA + json.dumps(dados, ensure_ascii=False, separators=(',', ':')))
 
@@ -174,8 +168,7 @@ def main():
     print(f'    {zip_path} ({os.path.getsize(zip_path) // 1024} KB)')
     print(f'    {len(dados["participantes"])} pessoas na aba Sorteio ({concorrem} concorrem) · '
           f'{len(dados["respostas"])} respostas · período {dados["periodo"]}')
-    if not a.senha:
-        print(f'    SENHA GERADA: {senha}')
+    print(f'    LINK DO ORGANIZADOR: https://SEU-DOMINIO/sorteio/?organizador={chave}')
 
 
 if __name__ == '__main__':

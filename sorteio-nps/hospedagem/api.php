@@ -15,10 +15,6 @@ function responder($dados, $status = 200)
     exit;
 }
 
-if (!logado()) {
-    responder(array('ok' => false, 'erro' => 'Faça login para continuar.'), 401);
-}
-
 $planilha = ler_guardado(PASTA_DADOS . '/planilha.php');
 if (!$planilha) {
     responder(array('ok' => false, 'erro' => 'Os dados da planilha não foram encontrados na pasta "dados" do servidor.'), 500);
@@ -39,7 +35,10 @@ try {
         responder($resposta);
     }
 
-    /* ---------- ações (POST) ---------- */
+    /* ---------- ações (POST): só organizador(a) ---------- */
+    if (!organizador()) {
+        responder(array('ok' => false, 'erro' => 'Só quem abre o link de organizador pode sortear.'), 403);
+    }
     $token = isset($_SERVER['HTTP_X_CSRF']) ? $_SERVER['HTTP_X_CSRF'] : '';
     if (!hash_equals(csrf(), $token)) {
         responder(array('ok' => false, 'erro' => 'Sessão inválida. Recarregue a página.'), 403);

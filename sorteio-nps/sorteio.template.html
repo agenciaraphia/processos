@@ -6,6 +6,7 @@
 <title>Sorteio NPS 2026 – Mini Salgados NE</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf" content="{{CSRF}}">
+<meta name="papel" content="{{PAPEL}}">
 <meta name="theme-color" content="#e60000">
 __FAVICONS__<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -176,6 +177,10 @@ a { color: inherit; }
 }
 @media (max-width: 599px) { .stage-actions .btn { flex: 1 1 100%; } }
 .done-note { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ok); }
+.watch-note { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--brasa-ink); background: var(--yellow-tint); border: 1.5px solid var(--yellow-line); padding: 10px 16px; border-radius: 999px; }
+.watch-note .ico { color: var(--red); }
+.org-chip { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font: 700 .7rem/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--brasa-ink); background: var(--yellow-tint); border: 1.5px solid var(--yellow-line); padding: 7px 10px; border-radius: 999px; }
+.org-chip .ico { width: 14px; height: 14px; color: var(--red); }
 
 .stage-coxito { position: absolute; right: 14px; top: 40px; width: 82px; z-index: 2; }
 @media (min-width: 900px) { .stage-coxito { position: relative; right: auto; top: auto; width: 100%; max-width: 210px; justify-self: center; } }
@@ -381,6 +386,7 @@ __SPRITE__
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
 </svg>
 
@@ -391,10 +397,11 @@ __SPRITE__
   <div class="wrap">
     <nav class="nav" aria-label="Principal">
       <svg class="logo" viewBox="0 0 347 165" role="img" aria-label="Mini Salgados NE"><use href="#s-logo"/></svg>
+      <span class="org-chip" id="org-chip" hidden><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Modo organizador</span>
       <div class="nav-links">
         <a class="nav-link" href="#lojas">Lojas</a>
         <a class="nav-link" href="#auditoria">Auditoria</a>
-        <a class="nav-link" href="index.php?sair=1">Sair</a>
+        <a class="nav-link" href="index.php?sair=1" id="sair-link" hidden>Sair do modo organizador</a>
         <button class="btn btn-yellow" type="button" data-action="ata"><svg class="ico" aria-hidden="true"><use href="#i-print"/></svg>Ata</button>
       </div>
     </nav>
@@ -421,6 +428,7 @@ __SPRITE__
               <button class="btn btn-yellow btn-xl" type="button" id="next-btn" hidden><span id="next-label">Próxima loja</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
               <button class="btn btn-line" type="button" id="all-btn"><span id="all-label">Sortear todas que faltam</span></button>
               <p class="done-note" id="done-note" hidden><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Todas as lojas foram sorteadas.</p>
+              <p class="watch-note" id="watch-note" hidden><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg>Acompanhe ao vivo: cada loja sorteada aparece aqui na hora.</p>
             </div>
           </div>
           <div class="stage-coxito" aria-hidden="true">
@@ -507,6 +515,7 @@ __SPRITE__
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var ico = function (id) { return '<svg class="ico" aria-hidden="true"><use href="#' + id + '"/></svg>'; };
   var CSRF = ($('meta[name="csrf"]') || {}).content || '';
+  var ORG = (($('meta[name="papel"]') || {}).content) === 'organizador'; // só o link de organizador sorteia
 
   /* ==========================================================
      SHA-256 (o mesmo cálculo do PHP no servidor e do Python)
@@ -562,17 +571,8 @@ __SPRITE__
   }
 
   /* ---------- formatos ---------- */
-  function telFmt(d) {
-    if (!d) return '—';
-    if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
-    if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
-    return d;
-  }
-  function telMask(d) {
-    if (!d) return '—';
-    if (d.length >= 10) return '(' + d.slice(0, 2) + ') •••••-' + d.slice(-4);
-    return '•••••' + d.slice(-4);
-  }
+  /* Os dados só têm os 2 últimos dígitos do telefone */
+  function telMask(d) { return d ? '(••) •••••-••' + d : '—'; }
   function dataBR(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (iso || ''); }
   function dataHora(iso) { return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
   function numBR(v) { return typeof v === 'number' ? v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : (v == null ? '' : String(v)); }
@@ -693,6 +693,8 @@ __SPRITE__
     allBtn.insertAdjacentHTML('afterbegin', ico(autoRun ? 'i-stop' : 'i-dice'));
     $('#done-note').hidden = pend.length > 0 || busy;
     drawBtn.disabled = busy || bloqueado; nextBtn.disabled = busy; allBtn.disabled = bloqueado && !autoRun;
+    if (!ORG) { drawBtn.hidden = true; nextBtn.hidden = true; allBtn.hidden = true; }
+    $('#watch-note').hidden = ORG || pend.length === 0;
   }
 
   function renderStage() {
@@ -780,9 +782,9 @@ __SPRITE__
   function renderRules() {
     if (document.activeElement !== codeInput) codeInput.value = S.codigo;
     supSelect.value = String(S.suplentes);
-    var l = locked();
+    var l = locked() || !ORG;
     codeInput.disabled = l; supSelect.disabled = l; $('#code-gen').disabled = l; $('#code-gen').hidden = l;
-    $('#lock-note').hidden = !l;
+    $('#lock-note').hidden = !locked();
     var hs = $('#hash-short'); hs.textContent = HASH.slice(0, 8).toUpperCase() + '…' + HASH.slice(-8).toUpperCase(); hs.title = HASH;
   }
   function salvarRegras() {
@@ -837,7 +839,7 @@ __SPRITE__
     'd = json.load(open(sys.argv[1], encoding="utf-8"))',
     'sha = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()',
     'lista = [p for p in d["participantes"] if p["concorre"]]',
-    'H = sha("\\n".join(f"{p[\'loja\']}|{p[\'n\']}|{p[\'nome\']}|{p[\'telefone\']}" for p in lista))',
+    'H = sha("\\n".join(f"{p[\'loja\']}|{p[\'n\']}|{p[\'nome\']}|{p[\'telefone_final\']}" for p in lista))',
     'print("Impressão digital confere:", H == d["impressao_digital"])',
     'lojas = {}',
     'for p in lista:',
@@ -898,7 +900,7 @@ __SPRITE__
         '<div class="method">' +
           '<div class="box"><h3>Como o sorteio funciona</h3><ol class="steps">' +
             '<li><span><b>Quem concorre:</b> todas as pessoas com Nº na aba “Sorteio” da planilha, cada uma na sua loja. Quem respondeu 2 vezes aparece uma vez só. Quem está sem telefone não tem Nº e fica fora.</span></li>' +
-            '<li><span><b>Impressão digital:</b> a lista inteira (loja, Nº, nome e telefone, na ordem da planilha) vira um código SHA-256. Se qualquer letra da lista mudar, esse código muda.</span></li>' +
+            '<li><span><b>Impressão digital:</b> a lista inteira (loja, Nº, nome e final do telefone, na ordem da planilha) vira um código SHA-256. Se qualquer letra da lista mudar, esse código muda.</span></li>' +
             '<li><span><b>Código do sorteio:</b> gerado na hora ou digitado (por exemplo, o 1º prêmio da Loteria Federal do dia). Ele trava no primeiro sorteio e não pode mais ser trocado.</span></li>' +
             '<li><span><b>Escolha da pessoa:</b> o servidor calcula SHA-256 de “código | impressão digital | loja | tentativa”. Esse número aponta a posição na lista da loja (em ordem de Nº). As tentativas seguintes escolhem os suplentes. O resultado fica gravado e a loja não pode ser sorteada de novo.</span></li>' +
             '<li><span><b>Conferência:</b> esta página refaz as contas no seu navegador e compara com o que o servidor gravou. Qualquer pessoa também pode refazer com o arquivo de auditoria e o script abaixo.</span></li>' +
@@ -921,17 +923,17 @@ __SPRITE__
           '<p class="note">Baixe a “Auditoria (JSON)” e rode este script em Python 3, sem instalar nada. Ele recalcula a impressão digital e cada ganhador.</p>' +
           '<div class="row-btns"><button class="btn btn-line btn-sm" type="button" data-copy="py">' + ico('i-copy') + 'Copiar script</button></div>' +
           '<pre class="code">' + esc(PY) + '</pre></div>' +
-        '<p class="privacy">' + ico('i-lock') + '<span>Os nomes e telefones ficam no servidor, numa pasta protegida, e só aparecem para quem entra com a senha. Na tela os telefones aparecem mascarados. Não compartilhe a senha nem o arquivo de auditoria em JSON; para divulgar o resultado, use a ata.</span></p>' +
-        '<div class="danger-zone"><button class="btn btn-danger btn-sm" type="button" data-action="reset">' + ico('i-refresh') + 'Reiniciar sorteio</button><span>Guarda os resultados atuais no histórico do servidor e começa de novo com outro código. Nada é apagado.</span></div>';
+        '<p class="privacy">' + ico('i-lock') + '<span>Os telefones aparecem só com os 2 últimos dígitos, aqui e no servidor: o número completo ficou na planilha. Para falar com quem ganhou, use o Nº e a linha da planilha (estão no CSV do resultado).</span></p>' +
+        (ORG ? '<div class="danger-zone"><button class="btn btn-danger btn-sm" type="button" data-action="reset">' + ico('i-refresh') + 'Reiniciar sorteio</button><span>Guarda os resultados atuais no histórico do servidor e começa de novo com outro código. Nada é apagado.</span></div>' : '');
     } else if (tabNow === 'part') {
-      el.innerHTML = filtersHTML('<label class="check"><input type="checkbox" id="f-tel"' + (mostrarTel ? ' checked' : '') + '> Mostrar telefones completos</label>');
+      el.innerHTML = filtersHTML();
       bindFilters(function () {
-        var q = norm($('#f-q').value), lj = $('#f-loja').value; mostrarTel = $('#f-tel').checked;
+        var q = norm($('#f-q').value), lj = $('#f-loja').value;
         var list = P.filter(function (p) { return (!lj || p.loja === lj) && (!q || norm([p.loja, p.n, p.nome, p.tel, p.obs].join(' ')).indexOf(q) > -1); });
         $('#f-count').textContent = list.length + plural(list.length, ' pessoa', ' pessoas');
-        $('#f-out').innerHTML = table(['>Linha', 'Loja', '>Nº', 'Nome', 'Telefone', 'Situação', 'Observação'], list.map(function (p) {
+        $('#f-out').innerHTML = table(['>Linha', 'Loja', '>Nº', 'Nome', 'Telefone (final)', 'Situação', 'Observação'], list.map(function (p) {
           return '<tr><td class="num">' + p.linha + '</td><td class="nowrap">' + esc(p.loja) + '</td><td class="num">' + (p.concorre ? p.n : '—') + '</td><td>' + esc(p.nome) + '</td>' +
-            '<td class="nowrap tnum">' + (mostrarTel ? telFmt(p.tel) : telMask(p.tel)) + '</td>' +
+            '<td class="nowrap tnum">' + telMask(p.tel) + '</td>' +
             '<td>' + (p.concorre ? '<span class="chip chip-in">Concorre</span> ' : '<span class="chip chip-out">Não concorre</span> ') + papel(p) + '</td><td>' + esc(p.obs) + '</td></tr>';
         }).join(''));
       });
@@ -963,7 +965,7 @@ __SPRITE__
   }
   function refreshAudit() { if (tabNow === 'como' || tabNow === 'log' || tabNow === 'part') renderPanel(); }
 
-  function logServidor(msg) { api('registro', { msg: msg }).then(function (r) { S = r.estado; if (tabNow === 'log') renderPanel(); }, function () {}); }
+  function logServidor(msg) { if (!ORG) return; api('registro', { msg: msg }).then(function (r) { S = r.estado; if (tabNow === 'log') renderPanel(); }, function () {}); }
 
   /* ---------- exportações ---------- */
   function baixar(nome, conteudo, tipo) {
@@ -975,19 +977,19 @@ __SPRITE__
   function resultados() {
     return LOJAS.filter(sorteio).map(function (l) {
       var s = sorteio(l);
-      return { loja: l, participantes: s.participantes, sorteado_em: s.em, sorteados: s.sorteados.map(function (p) { return { posicao: p.posicao, n: p.n, nome: p.nome, telefone: p.tel, observacao: p.obs, linha_planilha: p.linha }; }) };
+      return { loja: l, participantes: s.participantes, sorteado_em: s.em, sorteados: s.sorteados.map(function (p) { return { posicao: p.posicao, n: p.n, nome: p.nome, telefone_final: p.tel, observacao: p.obs, linha_planilha: p.linha }; }) };
     });
   }
   function exportJSON() {
     var out = {
       campanha: 'Sorteio da pesquisa NPS por loja – Mini Salgados NE', planilha: D.arquivo, periodo_respostas: D.periodo, exportado_em: new Date().toISOString(),
-      regra: 'Concorre quem tem Nº na aba Sorteio. Uma pessoa por loja + suplentes. Respostas repetidas contam 1 vez; sem telefone não concorre.',
-      algoritmo: 'impressao_digital = SHA-256 das linhas "loja|n|nome|telefone" (participantes que concorrem, na ordem da planilha, separadas por \\n). Para cada loja (lista em ordem de n): x = int(SHA-256("codigo|impressao_digital|loja|j")[:8], 16), j = 0,1,2…; descarta x >= floor(2^32/N)*N; posição = x mod N; posições repetidas são puladas.',
+      regra: 'Concorre quem tem Nº na aba Sorteio. Uma pessoa por loja + suplentes. Respostas repetidas contam 1 vez; sem telefone não concorre. Telefones só com os 2 últimos dígitos.',
+      algoritmo: 'impressao_digital = SHA-256 das linhas "loja|n|nome|telefone_final" (participantes que concorrem, na ordem da planilha, separadas por \\n). Para cada loja (lista em ordem de n): x = int(SHA-256("codigo|impressao_digital|loja|j")[:8], 16), j = 0,1,2…; descarta x >= floor(2^32/N)*N; posição = x mod N; posições repetidas são puladas.',
       impressao_digital: S.impressao_digital, codigo: S.codigo, suplentes: S.suplentes, travado_em: S.travado_em,
       resultados: resultados(),
       historico_de_reinicios: S.historico || [],
       conferencia_por_loja: CONC,
-      participantes: P.map(function (p) { return { linha_planilha: p.linha, loja: p.loja, n: p.n, nome: p.nome, telefone: p.tel, observacao: p.obs, concorre: p.concorre }; }),
+      participantes: P.map(function (p) { return { linha_planilha: p.linha, loja: p.loja, n: p.n, nome: p.nome, telefone_final: p.tel, observacao: p.obs, concorre: p.concorre }; }),
       registro: S.registro
     };
     baixar('auditoria-sorteio-' + carimbo() + '.json', JSON.stringify(out, null, 2), 'application/json');
@@ -995,8 +997,8 @@ __SPRITE__
   }
   function csvCell(v) { v = v == null ? '' : String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function exportCSV() {
-    var linhas = [['Loja', 'Pessoas concorrendo', 'Posição', 'Nº', 'Nome', 'Telefone', 'Observação', 'Sorteado em', 'Código do sorteio', 'Impressão digital']];
-    resultados().forEach(function (r) { r.sorteados.forEach(function (s) { linhas.push([r.loja, r.participantes, s.posicao, s.n, s.nome, telFmt(s.telefone), s.observacao, dataHora(r.sorteado_em), S.codigo, S.impressao_digital]); }); });
+    var linhas = [['Loja', 'Pessoas concorrendo', 'Posição', 'Nº', 'Nome', 'Telefone (final)', 'Linha na planilha (aba Sorteio)', 'Observação', 'Sorteado em', 'Código do sorteio', 'Impressão digital']];
+    resultados().forEach(function (r) { r.sorteados.forEach(function (s) { linhas.push([r.loja, r.participantes, s.posicao, s.n, s.nome, telMask(s.telefone_final), s.linha_planilha, s.observacao, dataHora(r.sorteado_em), S.codigo, S.impressao_digital]); }); });
     baixar('resultado-sorteio-' + carimbo() + '.csv', '\ufeff' + linhas.map(function (l) { return l.map(csvCell).join(';'); }).join('\r\n'), 'text/csv;charset=utf-8');
     logServidor('Resultado (CSV) baixado.');
   }
@@ -1068,14 +1070,34 @@ __SPRITE__
 
   function renderAll() { renderRules(); renderStage(); renderGrid(); renderProgress(); renderPanel(); }
 
-  /* Se o sorteio estiver aberto em outro aparelho, acompanha as mudanças */
+  /* Acompanha o sorteio feito em outro aparelho. Para o público, cada loja nova
+     sorteada aparece com a roleta girando, como na tela do organizador. */
+  function cabecalho(loja) {
+    var n = BY[loja].lista.length;
+    $('#stage-loja').textContent = loja;
+    $('#stage-count').textContent = n + plural(n, ' pessoa concorrendo', ' pessoas concorrendo');
+  }
   function atualizar() {
     if (busy || document.hidden || !S) return;
     api('estado&so_estado=1').then(function (r) {
       var antes = JSON.stringify([S.sorteios, S.codigo, S.suplentes, S.travado_em, (S.registro || []).length]);
       var depois = JSON.stringify([r.estado.sorteios, r.estado.codigo, r.estado.suplentes, r.estado.travado_em, (r.estado.registro || []).length]);
       if (antes === depois || busy) return;
-      S = r.estado; renderRules(); renderStage(); renderGrid(); renderProgress(); refreshAudit();
+      var novas = LOJAS.filter(function (l) { return !sorteio(l) && r.estado.sorteios && r.estado.sorteios[l]; });
+      S = r.estado; renderRules(); renderProgress(); refreshAudit();
+      if (!ORG && novas.length === 1) {
+        var loja = novas[0], picks = S.sorteios[loja].sorteados;
+        current = loja; busy = true; cabecalho(loja);
+        result.innerHTML = ''; renderButtons(); renderGrid(true); stage.classList.add('is-spinning');
+        spin(loja, picks[0].nome, BY[loja].lista.length === 1 ? 1200 : 3600).then(function () {
+          busy = false; stage.classList.remove('is-spinning');
+          result.innerHTML = resultHTML(picks, true); celebrate();
+          renderButtons(); renderGrid();
+        });
+        return;
+      }
+      if (!ORG && novas.length) current = novas[novas.length - 1];
+      renderStage(); renderGrid();
     }, function () {});
   }
 
@@ -1086,8 +1108,9 @@ __SPRITE__
     preparar(r.planilha); S = r.estado;
     $('#periodo').textContent = PERIODO || 'a pesquisa';
     current = pendentes()[0] || LOJAS[0];
+    if (ORG) { $('#sair-link').hidden = false; $('#org-chip').hidden = false; }
     montarAbas(); renderAll();
-    setInterval(atualizar, 15000);
+    setInterval(atualizar, ORG ? 15000 : 5000);
     document.addEventListener('visibilitychange', atualizar);
   }, function (err) {
     reelIdle('Não foi possível carregar');
