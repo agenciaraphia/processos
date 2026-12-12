@@ -2,7 +2,7 @@
 """Gera o pacote do sorteio para hospedar (HostGator ou qualquer hospedagem com PHP 7+).
 
 Uso:
-    python3 build_sorteio.py <planilha.xlsx> <pasta_saida> [--chave CHAVE] [--excluir "Loja A,Loja B"]
+    python3 build_sorteio.py <planilha.xlsx> <pasta_saida> [--excluir "Loja A,Loja B"]
 
 Cria <pasta_saida>/sorteio/ e <pasta_saida>/sorteio-hostgator.zip, prontos para
 subir em public_html.
@@ -11,19 +11,15 @@ subir em public_html.
   menos as lojas passadas em --excluir.
   Telefone repetido conta uma vez só (fica a primeira linha).
 - Os telefones são cortados AQUI: só os 2 últimos dígitos vão para o pacote.
-- A página é pública: qualquer pessoa acompanha. Só quem abre o link de
-  organizador (…/sorteio/?organizador=CHAVE) consegue sortear e reiniciar.
-  Sem --chave, uma chave aleatória é gerada e mostrada no final.
+- A página é aberta: qualquer pessoa com o link sorteia, baixa o resultado
+  e reinicia. Os resultados ficam gravados no servidor (pasta dados/).
 
-ATENÇÃO: o pacote contém nomes de clientes e o hash da chave do organizador.
-Não faça commit dele.
+ATENÇÃO: o pacote contém nomes de clientes. Não faça commit dele.
 """
 import argparse
-import hashlib
 import json
 import os
 import re
-import secrets
 import shutil
 import sys
 import zipfile
@@ -69,11 +65,6 @@ def ler_participantes(xlsx, excluir=()):
     return participantes, repetidos
 
 
-def chave_aleatoria():
-    alfa = 'abcdefghjkmnpqrstuvwxyz23456789'
-    return '-'.join(''.join(secrets.choice(alfa) for _ in range(5)) for _ in range(4))
-
-
 def preencher(caminho, trocas):
     html = open(caminho, encoding='utf-8').read()
     for marca, valor in trocas:
@@ -87,7 +78,6 @@ def main():
     ap = argparse.ArgumentParser(description='Gera o pacote do sorteio para hospedagem.')
     ap.add_argument('planilha')
     ap.add_argument('saida')
-    ap.add_argument('--chave', help='chave do link de organizador (se omitida, uma chave aleatória é gerada)')
     ap.add_argument('--excluir', default='', help='lojas fora do sorteio, separadas por vírgula (ex.: "Sapiranga,Curió")')
     a = ap.parse_args()
 
@@ -97,7 +87,6 @@ def main():
     if faltando:
         sys.exit(f'Loja(s) não encontrada(s) na aba Sorteio: {faltando}. Lojas: {sorted(wb_lojas)}')
     participantes, repetidos = ler_participantes(a.planilha, excluir)
-    chave = a.chave or chave_aleatoria()
 
     lojas_html = open(LOJAS_HTML, encoding='utf-8').read()
     sprite = re.search(r'<svg width="0" height="0".*?\n</svg>', lojas_html, re.S).group(0)
@@ -114,10 +103,6 @@ def main():
 
     open(os.path.join(destino, 'inc', 'app.html'), 'w', encoding='utf-8').write(
         preencher(os.path.join(AQUI, 'sorteio.template.html'), [('__FAVICONS__', favicons), ('__SPRITE__', sprite)]))
-    open(os.path.join(destino, 'inc', 'config.php'), 'w', encoding='utf-8').write(
-        "<?php\n/* Configuração do sorteio. Para trocar a chave do organizador, gere o pacote de novo com --chave. */\n"
-        "defined('SORTEIO') or exit;\n"
-        f"define('ORGANIZADOR_HASH', '{hashlib.sha256(chave.encode('utf-8')).hexdigest()}');\n")
     arquivo = re.sub(r'^[0-9a-f]{8}-', '', os.path.basename(a.planilha))
     open(os.path.join(destino, 'dados', 'planilha.php'), 'w', encoding='utf-8').write(
         GUARDA + json.dumps({'arquivo': arquivo, 'participantes': participantes}, ensure_ascii=False, separators=(',', ':')))
@@ -138,7 +123,6 @@ def main():
         print(f'    lojas fora do sorteio: {", ".join(excluir)}')
     for linha, nome, orig in repetidos:
         print(f'      linha {linha} ({nome}) repete o telefone da linha {orig}')
-    print(f'    LINK DO ORGANIZADOR: https://SEU-DOMINIO/sorteio/?organizador={chave}')
 
 
 if __name__ == '__main__':

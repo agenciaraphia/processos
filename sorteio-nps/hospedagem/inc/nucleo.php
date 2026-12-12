@@ -1,8 +1,7 @@
 <?php
-/* Núcleo do sorteio: sessão, organizador(a), arquivos protegidos e cálculo do sorteio.
+/* Núcleo do sorteio: sessão, arquivos protegidos e cálculo do sorteio.
    Compatível com PHP 7.0 ou mais novo. */
 defined('SORTEIO') or exit;
-require __DIR__ . '/config.php';
 
 date_default_timezone_set('America/Fortaleza');
 define('PASTA_DADOS', dirname(__DIR__) . '/dados');
@@ -20,17 +19,6 @@ function iniciar_sessao()
     }
     session_name('sorteio_ms');
     session_start();
-}
-
-/* Página pública. Só quem abriu o link …/?organizador=CHAVE pode sortear. */
-function organizador()
-{
-    return isset($_SESSION['org']) && $_SESSION['org'] === true;
-}
-
-function chave_confere($chave)
-{
-    return hash_equals(ORGANIZADOR_HASH, hash('sha256', (string) $chave));
 }
 
 function csrf()

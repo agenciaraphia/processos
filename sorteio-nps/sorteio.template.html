@@ -6,7 +6,6 @@
 <title>Sorteio NPS 2026 – Mini Salgados NE</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf" content="{{CSRF}}">
-<meta name="papel" content="{{PAPEL}}">
 <meta name="theme-color" content="#e60000">
 __FAVICONS__<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,8 +71,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   box-shadow: 0 14px 30px -16px rgba(60, 0, 0, .55); min-height: 58px;
 }
 .nav .logo { height: 44px; width: auto; aspect-ratio: 347 / 165; }
-.org-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 700 .7rem/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--brasa-ink); background: var(--yellow-tint); border: 1.5px solid var(--yellow-line); padding: 8px 12px; border-radius: 999px; }
-.org-chip .ico { width: 14px; height: 14px; color: var(--red); }
 .title { padding: clamp(20px, 3.2vw, 32px) 0 18px; font: 400 clamp(1.9rem, 1.1rem + 2.8vw, 3.3rem)/.98 var(--font-display); text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
 .title .hl { color: var(--yellow); text-shadow: 0 .05em 0 var(--brasa), .05em 0 0 var(--brasa), 0 -.05em 0 var(--brasa), -.05em 0 0 var(--brasa), 0 .11em 0 var(--brasa-ink); }
 
@@ -142,7 +139,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .h2 { font: 400 clamp(2rem, 1.3rem + 3vw, 3.2rem)/.98 var(--font-display); color: var(--red); text-transform: uppercase; letter-spacing: -.01em; }
 .progress { font-weight: 600; color: var(--ink-2); }
 .progress b { font: 400 1.5rem/1 var(--font-display); color: var(--red); }
-.org-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 10px; }
+.org-actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 600; color: var(--brasa); }
 .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; }
 .store { display: flex; flex-direction: column; text-align: left; background: #fff; border: 1.5px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-card); transition: transform 360ms var(--ease-out), border-color 200ms ease; }
 .store .awning { --aw: 18px; --sc: 9px; height: 30px; transition: transform 420ms var(--ease-out); }
@@ -193,7 +191,6 @@ __SPRITE__
   <div class="wrap">
     <nav class="nav" aria-label="Mini Salgados NE">
       <svg class="logo" viewBox="0 0 347 165" role="img" aria-label="Mini Salgados NE"><use href="#s-logo"/></svg>
-      <span class="org-chip" id="org-chip" hidden><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Modo organizador</span>
     </nav>
     <h1 class="title">Sorteio da pesquisa <span class="hl">de satisfação</span></h1>
 
@@ -244,6 +241,10 @@ __SPRITE__
       <div class="org-actions" id="org-actions" hidden>
         <button class="btn btn-line btn-sm" type="button" id="csv-btn"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Baixar resultado</button>
         <button class="btn btn-danger btn-sm" type="button" id="reset-btn"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>Reiniciar</button>
+        <span class="confirm" id="confirm" hidden>Apagar os resultados e sortear de novo?
+          <button class="btn btn-red btn-sm" type="button" id="confirm-yes">Sim, reiniciar</button>
+          <button class="btn btn-line btn-sm" type="button" id="confirm-no">Cancelar</button>
+        </span>
       </div>
     </div>
     <div class="store-grid" id="store-grid"></div>
@@ -260,7 +261,7 @@ __SPRITE__
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var ico = function (id) { return '<svg class="ico" aria-hidden="true"><use href="#' + id + '"/></svg>'; };
   var CSRF = ($('meta[name="csrf"]') || {}).content || '';
-  var ORG = (($('meta[name="papel"]') || {}).content) === 'organizador'; // só o link de organizador sorteia
+  var ORG = true; // qualquer pessoa com o link pode sortear
 
   /* ---------- servidor: sorteia e grava; esta tela só mostra ---------- */
   function api(acao, corpo) {
@@ -428,7 +429,7 @@ __SPRITE__
   grid.addEventListener('click', function (e) { var b = e.target.closest('.store'); if (b && !busy) select(b.dataset.loja, true); });
   function renderProgress() { $('#progress').innerHTML = '<b class="tnum">' + (LOJAS.length - pendentes().length) + '</b> de ' + LOJAS.length + ' lojas sorteadas'; }
 
-  /* ---------- organizador: baixar e reiniciar ---------- */
+  /* ---------- baixar e reiniciar ---------- */
   function csvCell(v) { v = v == null ? '' : String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   $('#csv-btn').addEventListener('click', function () {
     var linhas = [['Loja', 'Pessoas concorrendo', 'Ganhador(a)', 'Nº', 'Telefone (final)', 'Linha na planilha (aba Sorteio)', 'Sorteado em']];
@@ -440,11 +441,13 @@ __SPRITE__
     var a = document.createElement('a'); a.href = url; a.download = 'resultado-sorteio-nps.csv'; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 800);
   });
-  $('#reset-btn').addEventListener('click', function () {
-    var r = window.prompt('Reiniciar apaga os resultados da tela e permite sortear tudo de novo (os anteriores ficam guardados no servidor).\nPara confirmar, digite REINICIAR:');
-    if (r == null) return;
-    if (r.trim().toUpperCase() !== 'REINICIAR') { toast('Reinício cancelado: digite REINICIAR para confirmar.', true); return; }
-    api('reiniciar', {}).then(function (resp) { S = resp.estado; autoRun = false; current = LOJAS[0]; renderAll(); toast('Sorteio reiniciado.'); }, function (err) { toast(err.message, true); });
+  /* Reiniciar: confirmação na própria página (os resultados anteriores ficam guardados no servidor) */
+  $('#reset-btn').addEventListener('click', function () { $('#reset-btn').hidden = true; $('#confirm').hidden = false; $('#confirm-yes').focus(); });
+  $('#confirm-no').addEventListener('click', function () { $('#confirm').hidden = true; $('#reset-btn').hidden = false; });
+  $('#confirm-yes').addEventListener('click', function () {
+    $('#confirm').hidden = true; $('#reset-btn').hidden = false;
+    if (busy) return;
+    api('reiniciar', {}).then(function (resp) { S = resp.estado; autoRun = false; current = LOJAS[0]; renderAll(); toast('Sorteio reiniciado. Os resultados anteriores ficaram guardados no servidor.'); }, function (err) { toast(err.message, true); });
   });
 
   function toast(msg, erro) {
@@ -461,8 +464,8 @@ __SPRITE__
       if (busy || JSON.stringify(r.estado) === JSON.stringify(S)) return;
       var novas = LOJAS.filter(function (l) { return !ganhador(l) && r.estado.sorteios && r.estado.sorteios[l]; });
       S = r.estado; renderProgress();
-      if (!ORG && novas.length === 1) { current = novas[0]; revelar(novas[0], ganhador(novas[0]), false, true); return; }
-      if (!ORG && novas.length) current = novas[novas.length - 1];
+      if (novas.length === 1) { current = novas[0]; revelar(novas[0], ganhador(novas[0]), false, true); return; }
+      if (novas.length) current = novas[novas.length - 1];
       if (!ganhador(current) && pendentes().indexOf(current) < 0) current = pendentes()[0] || LOJAS[0];
       renderStage(); renderGrid();
     }, function () {});
@@ -474,9 +477,9 @@ __SPRITE__
     r.lojas.forEach(function (x) { LOJAS.push(x.loja); NOMES[x.loja] = x.nomes; });
     S = r.estado;
     current = pendentes()[0] || LOJAS[0];
-    if (ORG) { $('#org-chip').hidden = false; $('#org-actions').hidden = false; }
+    $('#org-actions').hidden = false;
     renderAll();
-    setInterval(atualizar, ORG ? 15000 : 5000);
+    setInterval(atualizar, 5000);
     document.addEventListener('visibilitychange', atualizar);
   }, function (err) {
     reelIdle('Não foi possível carregar');

@@ -41,10 +41,7 @@ try {
         responder($resposta);
     }
 
-    /* ---------- ações: só organizador(a) ---------- */
-    if (!organizador()) {
-        responder(array('ok' => false, 'erro' => 'Só quem abre o link de organizador pode sortear.'), 403);
-    }
+    /* ---------- ações (qualquer pessoa com o link) ---------- */
     $token = isset($_SERVER['HTTP_X_CSRF']) ? $_SERVER['HTTP_X_CSRF'] : '';
     if (!hash_equals(csrf(), $token)) {
         responder(array('ok' => false, 'erro' => 'Sessão inválida. Recarregue a página.'), 403);
