@@ -1,0 +1,3 @@
+# cache do Python gerado ao rodar os scripts de build
+__pycache__/
+*.pyc
