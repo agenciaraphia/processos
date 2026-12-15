@@ -1306,7 +1306,7 @@ var RETRO = (function () {
     b.classList.remove('show');
     if (!inWindow() || typeof ST === 'undefined' || !ST.user || !ST.user.id) return;
     var uid = ST.user.id;
-    sbGet('contents', 'client_id=eq.' + uid + '&' + range() + '&select=id&limit=1').then(function (r) { if (r && r.length && ST.user && ST.user.id === uid) { var seen = false; try { seen = !!localStorage.getItem('rt_seen_' + CFG.year + '_' + uid); } catch (e) { } if (seen) { b.querySelector('.rt-banner-sub').textContent = 'Reveja seus stories e compartilhe seus cards.'; b.querySelector('.rt-banner-go').textContent = 'Ver de novo'; } b.classList.add('show');
+    sbGet('contents', 'client_id=eq.' + uid + '&' + range() + '&select=id&limit=1').then(function (r) { if (r && r.length && ST.user && ST.user.id === uid) { b.classList.add('show');
       var warm = function () { if (ST.user && ST.user.id === uid) prefetch(uid, ST.user.name); };
       setTimeout(warm, 1500); b.addEventListener('pointerdown', warm, { once: true }); b.addEventListener('mouseenter', warm, { once: true }); } }).catch(function () { });
   }

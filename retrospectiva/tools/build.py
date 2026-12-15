@@ -10,8 +10,8 @@ aprova_path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">'
 BANNER = ('<div class="rt-banner" id="rt-banner" onclick="RETRO.openMine()"><div class="rt-banner-in">'
           '<div class="rt-waves"><i></i><i></i><i></i></div><div class="rt-banner-title">Sua Retrospectiva 2026</div>'
-          '<div class="rt-banner-sub">Hora de relembrar tudo que a gente criou junto esse ano.</div>'
-          '<button class="rt-banner-go">Vamos lá</button></div></div>')
+          '<div class="rt-banner-sub">Reveja seus melhores momentos com a Raphia.</div>'
+          '<button class="rt-banner-go">Ver minha retrospectiva</button></div></div>')
 
 logos = {}
 if aprova_path:

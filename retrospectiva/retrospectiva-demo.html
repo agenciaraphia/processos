@@ -77,7 +77,7 @@ h3{font-family:'Bricolage Grotesque',sans-serif;margin:36px 0 10px}.rt-banner{ma
 .rt-waves i:nth-child(3){display:none;}
 @keyframes rtWave{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
 .rt-banner-title{position:relative;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(1.6rem,4.4vw,2.4rem);line-height:1.05;background:linear-gradient(100deg,#c9b8ff 10%,#fff 45%,#c9b8ff 80%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rtGrad 5s linear infinite;}
-.rt-banner-sub{position:relative;font-family:'Hanken Grotesk',sans-serif;color:#C9B8FF;font-size:.95rem;font-weight:500;}
+.rt-banner-sub{position:relative;font-family:'Hanken Grotesk',sans-serif;color:#C9B8FF;font-size:.95rem;font-weight:500;text-wrap:balance;max-width:34ch;margin-left:auto;margin-right:auto;}
 .rt-banner-go{position:relative;margin-top:14px;background:#fff;color:#06070D;border:none;border-radius:99px;padding:13px 28px;font-family:'Hanken Grotesk',sans-serif;font-weight:800;font-size:.92rem;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1);}
 .rt-banner-go:active{transform:scale(.96);}
 @media (max-width:600px){.rt-banner{margin:14px 14px 0;}.rt-banner-in{min-height:210px;padding:40px 18px;}}
@@ -159,7 +159,7 @@ h3{font-family:'Bricolage Grotesque',sans-serif;margin:36px 0 10px}.rt-banner{ma
 <p class="lead">Escolha um cliente fictício. Cada perfil gera dados diferentes, e os templates mudam sozinhos (cores, ilustrações, ranking, perfil e o card final). Toque na direita pra avançar, na esquerda pra voltar e segure pra pausar.</p>
 <div class="picks"><button class="pick" onclick="RETRO.openForClient('a','Clínica Bem Viver')"><b>Clínica Bem Viver</b><span>Muitos Reels, 1º lugar no ranking</span></button><button class="pick" onclick="RETRO.openForClient('b','Dra. Ana Lima')"><b>Dra. Ana Lima</b><span>Aprova rápido, costuma aprovar à noite</span></button><button class="pick" onclick="RETRO.openForClient('c','Studio Norte')"><b>Studio Norte</b><span>Detalhista, carrosséis, pede ajustes</span></button></div>
 <h3>Banner que aparece pro cliente no Aprova</h3>
-<div class="rt-banner show" id="rt-banner" onclick="RETRO.openForClient('a','Clínica Bem Viver')"><div class="rt-banner-in"><div class="rt-waves"><i></i><i></i><i></i></div><div class="rt-banner-title">Sua Retrospectiva 2026</div><div class="rt-banner-sub">Hora de relembrar tudo que a gente criou junto esse ano.</div><button class="rt-banner-go">Vamos lá</button></div></div>
+<div class="rt-banner show" id="rt-banner" onclick="RETRO.openForClient('a','Clínica Bem Viver')"><div class="rt-banner-in"><div class="rt-waves"><i></i><i></i><i></i></div><div class="rt-banner-title">Sua Retrospectiva 2026</div><div class="rt-banner-sub">Reveja seus melhores momentos com a Raphia.</div><button class="rt-banner-go">Ver minha retrospectiva</button></div></div>
 <h3 style="margin-top:44px">Área do ADM: Retrospectivas</h3>
 <p class="lead" style="margin-bottom:16px">Em "Fotos" você escolhe as fotos do Cloudinary que entram nos cards e na capa, arrasta pra posicionar e ajusta o zoom. Na demo as escolhas ficam salvas neste navegador.</p>
 <div id="rt-admin"></div>
@@ -1473,7 +1473,7 @@ var RETRO = (function () {
     b.classList.remove('show');
     if (!inWindow() || typeof ST === 'undefined' || !ST.user || !ST.user.id) return;
     var uid = ST.user.id;
-    sbGet('contents', 'client_id=eq.' + uid + '&' + range() + '&select=id&limit=1').then(function (r) { if (r && r.length && ST.user && ST.user.id === uid) { var seen = false; try { seen = !!localStorage.getItem('rt_seen_' + CFG.year + '_' + uid); } catch (e) { } if (seen) { b.querySelector('.rt-banner-sub').textContent = 'Reveja seus stories e compartilhe seus cards.'; b.querySelector('.rt-banner-go').textContent = 'Ver de novo'; } b.classList.add('show');
+    sbGet('contents', 'client_id=eq.' + uid + '&' + range() + '&select=id&limit=1').then(function (r) { if (r && r.length && ST.user && ST.user.id === uid) { b.classList.add('show');
       var warm = function () { if (ST.user && ST.user.id === uid) prefetch(uid, ST.user.name); };
       setTimeout(warm, 1500); b.addEventListener('pointerdown', warm, { once: true }); b.addEventListener('mouseenter', warm, { once: true }); } }).catch(function () { });
   }
