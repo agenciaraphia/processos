@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bingo Natal em Família</title>
-<meta name="claude:search" content="Bingo de Natal completo: gerador de cartelas para imprimir e sorteador de bolas. A pessoa baixa o PDF colorido ou em preto e branco, com seis cartelas de 8 x 10 cm por folha A4, sorteia as 75 bolas numa tela com painel de números e confere pelo número da cartela se alguém bateu. Fundo verde, bola de Natal grande, guirlanda e a logo Natal em Família. Bingo card generator, bingo caller, number draw and winner check.">
+<meta name="claude:search" content="Bingo de Natal completo: gerador de cartelas para imprimir e sorteador de bolas. A pessoa baixa o PDF colorido ou em preto e branco, com seis cartelas de 8 x 10 cm por folha A4, cria sorteios salvos com código próprio ligados às cartelas impressas, sorteia as 75 bolas com animação e som de sinos e confere numa janela, pelo número da cartela, se alguém bateu. Fundo verde, luzes, neve e uma bola de Natal grande. Bingo card generator, bingo caller, number draw and winner check.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -44,48 +44,85 @@ header{display:flex;gap:8px;max-width:1360px;margin:auto;padding:16px max(16px,3
 header a{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;font-weight:800;color:#fff;text-decoration:none;background:var(--escuro)}
 header a[aria-current]{background:#fff;color:var(--verde)}
 main[hidden],[hidden]{display:none!important}
-#sorteio-v{grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:var(--verde)}
+#sorteio-v{grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:var(--verde);padding-top:0;row-gap:0;position:relative}
 #sorteio-v:fullscreen{max-width:none;overflow:auto;align-content:start}
-#palco{background:#fff;border-radius:14px;overflow:hidden}
-#palco svg{display:block;width:100%;max-height:54vh}
-#sortear{background:var(--ouro);color:var(--tinta);min-height:68px;font-size:23px;width:100%;margin-top:14px}
+#luzes{grid-column:1/-1;display:block;width:100%;height:max(74px,6.1vw);overflow:visible;margin-top:10px}
+#luzes .l{animation:pisca 2.4s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.28}}
+#palco{position:relative}
+#palco svg{display:block;width:100%;max-height:58vh;margin-top:-34px;overflow:visible;clip-path:inset(0 -60% -10% -60%)}
+#palco g{transform-origin:50px 0}
+#ocioso{animation:balanco 5s ease-in-out infinite}
+@keyframes balanco{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+#raios,#giro,.faisca{opacity:0}
+#palco #raios,#palco #giro{transform-origin:50px 60px}
+#palco .faisca{transform-origin:0 0}
+#neve{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#neve i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:0;animation:neve linear infinite}
+@keyframes neve{0%{transform:translate(0,0);opacity:0}12%{opacity:.6}85%{opacity:.5}100%{transform:translate(26px,66vh);opacity:0}}
+#sortear{position:relative;background:var(--ouro);color:var(--tinta);min-height:68px;font-size:23px;width:100%;margin-top:14px}
 #sortear:hover{background:#ffd75f}
+#sortear:active{transform:translateY(2px)}
 #sortear[aria-disabled=true]{opacity:.65;cursor:default}
-.dupla{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.dupla button{padding:4px 8px;line-height:1.2}
-#nova.sim{background:var(--vermelho)}
-.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:14px}
-.topo h1,.topo h2{margin:0}
-h2{font:400 32px/1.05 Lobster,cursive;margin:0 0 16px}
+.dupla{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-top:8px;position:relative}
+.dupla button{min-height:54px;padding:4px 8px;line-height:1.2}
+#abrir-conf{background:#fff;color:var(--verde);font-size:18px}#abrir-conf:hover{background:#e6f3ea}
+.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:6px}
+.topo h1{margin:0;overflow-wrap:anywhere}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+#dados{margin:0 0 16px}
+#dados b{font-weight:800}
+#estado{font-size:14px}
+h2{font:400 32px/1.05 Lobster,cursive;margin:0}
 #conta{font-weight:800;font-size:19px}
 #painel{display:grid;grid-template-columns:1.5fr repeat(15,minmax(0,1fr));gap:clamp(3px,.45vw,6px)}
 #painel>*{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;font-weight:800;font-size:clamp(14px,1.75vw,25px);background:var(--escuro);color:#9cc9ae}
 #painel>b{background:none;aspect-ratio:auto;color:#fff;font:400 clamp(24px,2.9vw,40px)/1 Lobster,cursive}
 #painel>.saiu{background:#fff;color:var(--tinta)}
 #painel>.ultima{background:var(--ouro);color:var(--tinta)}
-#ultimas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0;font-weight:700;min-height:44px}
-#ultimas i{font-style:normal;font-weight:800;background:var(--escuro);border-radius:22px;min-height:44px;display:grid;place-items:center;padding:0 14px}
-#conf{grid-column:1/-1;background:#fff;color:var(--tinta);border-radius:14px;padding:clamp(18px,2.6vw,34px);display:grid;grid-template-columns:minmax(0,300px) minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
-#conf form{grid-template-columns:minmax(0,1fr)}
-#conf h2{margin:0;color:var(--verde)}
-#conf input,#conf select{width:100%;height:46px;border:2px solid var(--verde);border-radius:10px;padding:0 12px;font:700 17px Nunito,system-ui,sans-serif;background:#fff;color:var(--tinta)}
-#conf #cnum{height:64px;font-size:30px;font-weight:800}
-#conf button{background:var(--verde)}#conf button:hover{background:var(--escuro)}
-#conf form>button{min-height:54px;font-size:18px}
-#conf :focus-visible,#palco :focus-visible{outline-color:var(--vermelho)}
+#ultimas,#bateram{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0;font-weight:700}
+#ultimas:empty,#bateram:empty{display:none}
+#ultimas i,#bateram i{font-style:normal;font-weight:800;background:var(--escuro);border-radius:22px;min-height:40px;display:grid;place-items:center;padding:0 14px}
+#bateram i{background:var(--ouro);color:var(--tinta)}
+dialog{border:0;border-radius:16px;padding:clamp(18px,3vw,32px);width:min(860px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);background:#fff;color:var(--tinta);overflow:auto;box-shadow:0 24px 70px #02180dcc}
+dialog::backdrop{background:#04301ae0}
+dialog[open]{animation:abre .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes abre{from{transform:translateY(24px) scale(.96);opacity:0}}
+#d-novo{width:min(520px,calc(100vw - 24px))}#d-lista{width:min(680px,calc(100vw - 24px))}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.cab h2{color:var(--verde)}
+dialog button{background:var(--verde)}dialog button:hover{background:var(--escuro)}
+dialog .leve{background:#e6f0e9;color:var(--tinta)}dialog .leve:hover{background:#d3e5d9}
+dialog :focus-visible{outline-color:var(--vermelho)}
+dialog input:not([type=checkbox]),dialog select{width:100%;height:46px;border:2px solid var(--verde);border-radius:10px;padding:0 12px;font:700 17px Nunito,system-ui,sans-serif;background:#fff;color:var(--tinta)}
+dialog form{grid-template-columns:minmax(0,1fr)}
+#d-novo form>button{min-height:56px;font-size:19px;background:var(--ouro);color:var(--tinta)}#d-novo form>button:hover{background:#ffd75f}
+#corpo-conf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:8px clamp(20px,3vw,40px);align-items:start}
+#fconf{gap:14px}
+.busca{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+dialog .busca input{height:64px!important;font-size:30px!important}
+.busca button{min-height:64px;font-size:18px}
+#cartela{grid-column:2;grid-row:1/4}
 #cartela svg{display:block;width:100%}
-#veredito{font:400 clamp(40px,4.6vw,64px)/1 Lobster,cursive;margin:0 0 12px;color:var(--vermelho)}
+#fala{min-height:120px;padding-top:12px}
+#veredito{font:400 clamp(44px,6vw,68px)/1 Lobster,cursive;margin:0 0 10px;color:var(--vermelho)}
 #veredito.sim{color:var(--verde)}
-#detalhe{font-size:18px;margin:0 0 10px}
-#lista{list-style:none;margin:18px 0 0;padding:0}
-#lista:not(:empty)::before{content:"Conferidas nesta rodada";font-weight:800}
+#detalhe{font-size:18px;margin:0}
+#lista,#salvos{list-style:none;margin:0;padding:0}
+#lista:not(:empty)::before{content:"Conferidas neste sorteio";font-weight:800}
 #lista button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:start;align-items:center;background:none!important;color:var(--tinta);border-bottom:1px solid #cfdcd3;border-radius:0;padding:6px 0;font-weight:700}
 #lista span{color:var(--vermelho)}#lista .sim{color:var(--verde)}
+#salvos li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:14px 0;border-top:1px solid #cfdcd3}
+#salvos b{display:block;font:400 24px/1.15 Lobster,cursive;color:var(--verde);overflow-wrap:anywhere}
+#salvos .sim{background:var(--vermelho);color:#fff}
+#confete{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#confete i{position:absolute;top:-24px;width:11px;height:18px;border-radius:2px;animation:confete 2.8s cubic-bezier(.3,.3,.6,1) forwards}
+@keyframes confete{to{transform:translate(var(--x),108vh) rotate(var(--r))}}
 @media(min-width:861px){#painel>*{aspect-ratio:3/4;font-size:clamp(16px,2vw,30px)}}
-@media(max-width:1000px){#conf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#fala{grid-column:2;grid-row:1}#cartela{grid-column:2}#conf form{grid-row:1/3}}
-@media(max-width:860px){#sorteio-v{grid-template-columns:minmax(0,1fr)}#palco svg{max-height:40vh}}
-@media(max-width:560px){#conf{grid-template-columns:minmax(0,1fr)}#conf>*{grid-column:1!important;grid-row:auto!important}#cartela{order:1}
-#painel{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(16,auto);grid-auto-flow:column}#painel>*{aspect-ratio:auto;min-height:32px;font-size:17px}#painel>b{font-size:28px}}
+@media(max-width:860px){#sorteio-v{grid-template-columns:minmax(0,1fr);row-gap:22px}#palco svg{max-height:46vh}#luzes{margin-bottom:-22px}}
+@media(max-width:700px){#corpo-conf{grid-template-columns:minmax(0,1fr)}#cartela{grid-column:1;grid-row:auto;max-width:340px}#fala{min-height:0}#salvos li{grid-template-columns:1fr 1fr}#salvos div{grid-column:1/-1}}
+@media(max-width:560px){#painel{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(16,auto);grid-auto-flow:column}#painel>*{aspect-ratio:auto;min-height:32px;font-size:17px}#painel>b{font-size:28px}.acoes button{flex:1 1 40%}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}#neve{display:none}}
 </style>
 </head>
 <body>
@@ -135,33 +172,64 @@ h2{font:400 32px/1.05 Lobster,cursive;margin:0 0 16px}
 </section>
 </main>
 <main id="sorteio-v" hidden>
+  <svg id="luzes" viewBox="0 0 1200 74" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
   <div>
-    <div id="palco"></div>
+    <div id="palco"><div id="neve" aria-hidden="true"></div></div>
     <button type="button" id="sortear">Sortear bola</button>
-    <div class="dupla"><button type="button" id="desfazer">Desfazer a última</button><button type="button" id="nova">Nova rodada</button></div>
+    <div class="dupla"><button type="button" id="abrir-conf">Conferir cartela</button><button type="button" id="desfazer">Desfazer a última</button></div>
   </div>
   <div>
-    <div class="topo"><h1>Sorteio</h1><span id="conta"></span><button type="button" id="cheia">Tela cheia</button></div>
+    <div class="topo"><h1 id="titulo">Sorteio</h1><span id="conta"></span></div>
+    <p id="dados"></p>
     <div id="painel"></div>
     <div id="ultimas"></div>
+    <div id="bateram"></div>
+    <div class="acoes">
+      <button type="button" id="abrir-novo">Novo sorteio</button>
+      <button type="button" id="abrir-lista">Sorteios salvos</button>
+      <button type="button" id="editar">Alterar dados</button>
+      <button type="button" id="som"></button>
+      <button type="button" id="cheia">Tela cheia</button>
+    </div>
     <p id="voz" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
   </div>
-  <div id="conf">
-    <form id="fconf">
-      <h2>Conferir quem bateu</h2>
-      <div><label for="cnum">Número da cartela</label><input id="cnum" type="number" inputmode="numeric" min="1" max="102999" step="1" required></div>
-      <div><label for="regra">Vale para bater</label><select id="regra">
+
+  <dialog id="d-conf" aria-labelledby="t-conf">
+    <div class="cab"><h2 id="t-conf">Conferir quem bateu</h2><button type="button" class="leve" data-fechar>Fechar</button></div>
+    <div id="corpo-conf">
+      <form id="fconf">
+        <div class="busca"><div><label for="cnum">Número da cartela</label><input id="cnum" type="number" inputmode="numeric" min="1" step="1" required></div><button type="submit">Conferir</button></div>
+        <small id="vinculo" style="margin:0"></small>
+      </form>
+      <div id="fala"><p id="veredito" role="status"></p><p id="detalhe"></p></div>
+      <div id="cartela"></div>
+      <ul id="lista"></ul>
+    </div>
+    <div id="confete" aria-hidden="true"></div>
+  </dialog>
+
+  <dialog id="d-novo" aria-labelledby="t-novo">
+    <div class="cab"><h2 id="t-novo">Novo sorteio</h2><button type="button" class="leve" data-fechar>Fechar</button></div>
+    <form id="fnovo">
+      <div><label for="nnome">Nome do sorteio</label><input id="nnome" type="text" maxlength="40" autocomplete="off" required></div>
+      <div><label for="nlote">Cartelas impressas que valem</label><select id="nlote"></select></div>
+      <div><label for="ncod">Código das cartelas</label><input id="ncod" type="text" maxlength="24" autocomplete="off" spellcheck="false" required></div>
+      <div class="par"><div><label for="nde">Da cartela nº</label><input id="nde" type="number" inputmode="numeric" min="1" max="102999" step="1" required></div>
+      <div><label for="nate">Até a nº</label><input id="nate" type="number" inputmode="numeric" min="1" max="102999" step="1" required></div></div>
+      <div><label for="nregra">Vale para bater</label><select id="nregra">
         <option value="cheia">Cartela cheia</option>
         <option value="linha">Linha, coluna ou diagonal</option>
         <option value="cantos">Quatro cantos</option>
       </select></div>
-      <button type="submit">Conferir cartela</button>
-      <div><label for="clote">Código das cartelas impressas</label><input id="clote" type="text" maxlength="24" autocomplete="off" spellcheck="false">
-      <small>Precisa ser o mesmo código usado quando você baixou o PDF.</small></div>
+      <small id="nota" style="margin:0"></small>
+      <button type="submit" id="comecar">Começar sorteio</button>
     </form>
-    <div id="cartela"></div>
-    <div id="fala"><p id="veredito" role="status"></p><p id="detalhe"></p><ul id="lista"></ul></div>
-  </div>
+  </dialog>
+
+  <dialog id="d-lista" aria-labelledby="t-lista">
+    <div class="cab"><h2 id="t-lista">Sorteios salvos</h2><button type="button" class="leve" data-fechar>Fechar</button></div>
+    <ul id="salvos"></ul>
+  </dialog>
 </main>
 <script src="assets.js"></script>
 <script src="jspdf.umd.min.js"></script>
@@ -405,8 +473,7 @@ $('form').addEventListener('submit', async e => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
-    // o sorteio passa a conferir pelas cartelas que acabaram de ser baixadas
-    if (!R.bolas.length) { R.lote = S.lote; $('clote').value = R.lote; pintar(); }
+    registrarLote();
     $('aviso').textContent = 'PDF gerado. Imprima em A4, tamanho real.';
   } catch (err) {
     console.error(err);
@@ -415,101 +482,363 @@ $('form').addEventListener('submit', async e => {
   b.disabled = false; b.textContent = 'Baixar PDF';
 });
 
-/* ---------- Sorteio ---------- */
-let R = {bolas: [], regra: 'cheia', lote: '', atual: 0, conferidas: []}, girando = false, armada = 0;
+/* ---------- Sorteio: dados ---------- */
+// Cada sorteio tem código próprio e fica ligado às cartelas impressas: código do lote e faixa de números.
+// Guarda sempre no aparelho e, na página do Claude, também no banco da página (coleções "sorteios" e "lotes").
+const REGRAS = {cheia: 'cartela cheia', linha: 'linha, coluna ou diagonal', cantos: 'quatro cantos'};
+const D = new Map(), L = new Map(); // sorteios e lotes de cartelas
+let R = null, girando = false, atual = 0, db = null, leitura = false, carregando = noClaude, erroNuvem = '', som = true, editando = false;
+const ler1 = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const por1 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const letra = n => 'BINGO'[Math.ceil(n / 15) - 1], pedra = n => letra(n) + '\u00a0' + n;
+const codigo = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), v => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v % 32]).join('');
+const texto = (v, m) => String(v ?? '').slice(0, m);
+const nums = (v, a, b) => [...new Set(Array.isArray(v) ? v.filter(x => Number.isInteger(x) && x >= a && x <= b) : [])];
+function limpar(id, o) {
+  return {id, nome: texto(o.nome, 40) || 'Sorteio', lote: texto(o.lote, 24), de: int(o.de, 1, 102999, 1), ate: int(o.ate, 1, 102999, 1), regra: REGRAS[o.regra] ? o.regra : 'cheia',
+    bolas: nums(o.bolas, 1, 75), conferidas: nums(o.conferidas, 1, 102999), criado: Number(o.criado) || 0, atualizado: Number(o.atualizado) || 0};
+}
+const corpo = ({id, ...o}) => o;
+const local = {}; // por sorteio: campos ainda não enviados e se já existe no banco
+const guardar = () => { por1('bingo-natal-sorteios', [...D.values()].map(o => ({...o, sujo: [...local[o.id].sujo], nuvem: local[o.id].nuvem}))); por1('bingo-natal-atual', R?.id || ''); };
+function gravar(o, campos) {
+  local[o.id] ||= {sujo: new Set(), nuvem: false};
+  o.atualizado = Date.now(); D.set(o.id, o);
+  for (const c of campos) local[o.id].sujo.add(c);
+  guardar(); enviar(o.id);
+}
+async function enviar(id) { // uma gravação por vez em cada sorteio, só com o que mudou
+  const l = local[id];
+  if (!db || leitura || !l || l.indo || !l.sujo.size) return estado();
+  l.indo = true; estado();
+  while (l.sujo.size && D.has(id)) {
+    const campos = [...l.sujo], o = D.get(id); l.sujo.clear();
+    try {
+      const doc = db.doc('sorteios/' + id);
+      if (l.nuvem) await doc.update(Object.fromEntries([...campos, 'atualizado'].map(c => [c, o[c]])));
+      else await doc.set(corpo(o));
+      l.nuvem = true; erroNuvem = '';
+    } catch (e) {
+      campos.forEach(c => l.sujo.add(c)); erroNuvem = e?.code || 'unavailable';
+      if (erroNuvem === 'invalid_argument') l.nuvem = false; // apagado em outro aparelho: na próxima grava inteiro
+      if (!l.timer) l.timer = setTimeout(() => { l.timer = 0; enviar(id); }, 8000);
+      break;
+    }
+  }
+  l.indo = false; if (D.has(id)) guardar(); estado();
+}
+function receber(snap) {
+  const vistos = new Set(), antes = R && R.bolas.length, cache = snap.metadata.fromCache;
+  for (const d of snap.docs) {
+    const id = d.id, novo = limpar(id, d.data()), meu = D.get(id), l = local[id] ||= {sujo: new Set(), nuvem: true};
+    vistos.add(id); l.nuvem = true;
+    if (meu && cache && novo.atualizado < meu.atualizado) continue;
+    if (meu) { if (l.indo) continue; for (const c of l.sujo) novo[c] = meu[c]; Object.assign(meu, novo); } else D.set(id, novo);
+  }
+  if (!cache) {
+    carregando = false;
+    for (const id of [...D.keys()]) if (!vistos.has(id) && !local[id].indo) {
+      if (local[id].nuvem) { D.delete(id); delete local[id]; } // apagado em outro aparelho
+      else { ['bolas'].forEach(c => local[id].sujo.add(c)); enviar(id); } // criado sem conexão
+    }
+  }
+  if (R && !D.has(R.id)) { R = null; atual = 0; }
+  const recente = [...D.values()].sort((a, b) => b.atualizado - a.atualizado)[0];
+  if (!R || leitura && recente && !girando) R = recente || null;
+  guardar();
+  if (girando) return;
+  const chegou = R && antes !== null && R.bolas.length === antes + 1;
+  pintar(); if (chegou) revelar(R.bolas.at(-1));
+}
+const idLote = o => o.lote.replace(/[^A-Z0-9_-]/g, c => '~' + c.charCodeAt().toString(16)) + '.' + o.de + '.' + o.ate;
+function registrarLote() { // chamado quando um PDF é baixado
+  const o = {lote: S.lote, de: S.inicio, ate: S.inicio + S.qtd - 1, em: Date.now()}, id = idLote(o);
+  L.set(id, o); por1('bingo-natal-lotes', [...L]);
+  if (db && !leitura) db.doc('lotes/' + id).set(o).catch(e => console.error(e));
+}
+async function ligarNuvem() {
+  if (!noClaude) return;
+  const espera = setTimeout(() => { carregando = false; estado(); }, 10000);
+  const [b, u] = await Promise.all([window.claude.use('db').catch(() => null), window.claude.use('user').catch(() => null)]);
+  if (!b) { clearTimeout(espera); carregando = false; return pintar(); }
+  if (u) leitura = (await Promise.resolve(u.canEdit()).catch(() => null)) === false;
+  db = b;
+  const falhou = e => { clearTimeout(espera); carregando = false; erroNuvem = e?.code || 'unavailable'; estado(); };
+  db.collection('sorteios').onSnapshot(s => { if (!s.metadata.fromCache) clearTimeout(espera); receber(s); }, falhou);
+  db.collection('lotes').onSnapshot(s => {
+    for (const d of s.docs) { const o = d.data(); L.set(d.id, {lote: texto(o.lote, 24), de: int(o.de, 1, 102999, 1), ate: int(o.ate, 1, 102999, 1), em: Number(o.em) || 0}); }
+    por1('bingo-natal-lotes', [...L]);
+    if (!s.metadata.fromCache && !leitura) for (const [id, o] of L) if (!s.docs.some(d => d.id === id)) db.doc('lotes/' + id).set(o).catch(() => {});
+  }, falhou);
+}
+function estado() {
+  const l = R && local[R.id];
+  $('estado') && ($('estado').textContent = leitura ? 'Acompanhando ao vivo' : carregando ? 'Carregando os sorteios salvos…' : !R ? '' : !db ? 'Salvo neste aparelho'
+    : l.indo ? 'Salvando…' : l.sujo.size || erroNuvem ? 'Salvo só neste aparelho. Tentando de novo…' : 'Sorteio salvo');
+}
+
+/* ---------- Sorteio: som ---------- */
+let ac = null, saida = null;
+function audio() {
+  if (!som) return null;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      saida = mesa(ac);
+    }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  } catch { return null; }
+}
+function mesa(c) { const g = c.createGain(), k = c.createDynamicsCompressor(); g.gain.value = .55; g.connect(k); k.connect(c.destination); return g; }
+function sino(c, s, hz, t, v = .3, dur = 1.6) { // timbre de sino: harmônicos que somem em tempos diferentes
+  for (const [m, a, d] of [[1, 1, 1], [2.01, .45, .6], [3.03, .22, .35], [5.4, .1, .18]]) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = hz * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur * d);
+    o.connect(g); g.connect(s); o.start(t); o.stop(t + dur * d + .05);
+  }
+}
+function guizo(c, s, t, v = .16) { // guizo de trenó: chiado agudo e curto
+  const n = Math.floor(c.sampleRate * .13), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+  const f = c.createBufferSource(), h = c.createBiquadFilter(), g = c.createGain();
+  h.type = 'bandpass'; h.frequency.value = 7600; h.Q.value = 2.2; g.gain.value = v * 2.4; f.buffer = b; f.connect(h); h.connect(g); g.connect(s); f.start(t);
+}
+const SONS = {
+  girar(c, s, t) { for (let i = 0; i < 13; i++) { const q = t + 1.45 * (i / 13) ** 1.25; guizo(c, s, q); sino(c, s, [659, 784, 880, 988][i % 4], q, .07, .22); } },
+  sair(c, s, t) { [1046.5, 1318.5, 1568, 2093].forEach((h, i) => sino(c, s, h, t + i * .085, .26, 2)); for (let i = 0; i < 4; i++) guizo(c, s, t + i * .12); },
+  bateu(c, s, t) { // refrão de "Jingle Bells" (James Pierpont, 1857, domínio público)
+    const E = 1318.5, G = 1568, C5 = 1046.5, d = .19; let p = t;
+    for (const [h, n] of [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C5, 1.5], [1174.7, .5], [E, 3]]) { sino(c, s, h, p, .3, 1.1); sino(c, s, h / 2, p, .14, .7); guizo(c, s, p); p += n * d; }
+    [C5, E, G].forEach(h => sino(c, s, h, p - .1, .2, 2.2));
+  },
+  nao(c, s, t) { sino(c, s, 392, t, .25, .6); sino(c, s, 311, t + .22, .25, .9); }
+};
+const tocar = (q, atraso = 0) => { const c = audio(); if (c) SONS[q](c, saida, c.currentTime + .02 + atraso); };
+
+/* ---------- Sorteio: palco ---------- */
+const calmo = matchMedia('(prefers-reduced-motion:reduce)'), pausa = ms => new Promise(r => setTimeout(r, ms));
 function acaso(n) { // inteiro de 0 a n-1, sem viés
   const v = new Uint32Array(1), lim = 4294967296 - 4294967296 % n;
   do crypto.getRandomValues(v); while (v[0] >= lim);
   return v[0] % n;
 }
-const enfeite = guirlanda().map(svgForma).join('');
-function palco(n) {
-  const cor = 'BNO'.includes(n && letra(n)) ? VERM : VERDE;
-  $('palco').innerHTML = `<svg viewBox="0 0 80 70" role="img" aria-label="${n ? 'Bola ' + pedra(n) : 'Natal em Família'}">${enfeite}` + (n
-    ? [{d: 'M40 0L40 8', stroke: VERDE, w: .5}, {d: caixa(36.5, 7, 7, 5, 1), fill: OURO}, {d: bola(40, 39, 28), fill: cor}, {d: brilho(40, 39, 35.5), stroke: '#ffffff', w: 1.3},
-      {t: letra(n), x: 40, y: 30, s: 17, c: '#ffffff', font: 'Letra'}, {t: String(n), x: 40, y: 56, s: 31, c: '#ffffff'}].map(svgForma).join('')
-    : svgForma({img: 1, x: 40 - 58 * .704 / 2, y: 7, w: 58 * .704, h: 58})) + '</svg>';
+const vermelha = n => 'BNO'.includes(letra(n));
+const mini = i => { const a = i * Math.PI * 2 / 9, x = f(50 + 30 * Math.cos(a)), y = f(60 + 30 * Math.sin(a)); return `<circle cx="${x}" cy="${y}" r="8.6" fill="url(#${i % 3 === 2 ? 'gO' : i % 3 ? 'gV' : 'gR'})"/><circle cx="${x}" cy="${y}" r="5.7" fill="#fff"/><text class="mn" x="${x}" y="${f(y + 2.1)}" font-size="6" text-anchor="middle" font-family="Num" fill="${TINTA}"></text>`; };
+$('palco').insertAdjacentHTML('beforeend', `<svg id="cena" viewBox="0 0 100 106" role="img"><defs>
+  <radialGradient id="gR" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#ff8078"/><stop offset=".3" stop-color="#e0202f"/><stop offset=".75" stop-color="#a80d1a"/><stop offset="1" stop-color="#6d0610"/></radialGradient>
+  <radialGradient id="gV" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#a5f2bd"/><stop offset=".3" stop-color="#35b56b"/><stop offset=".75" stop-color="#16834a"/><stop offset="1" stop-color="#074d28"/></radialGradient>
+  <radialGradient id="gO" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#ffca3a"/><stop offset="1" stop-color="#b97a06"/></radialGradient>
+  <linearGradient id="gC"><stop offset="0" stop-color="#b97a06"/><stop offset=".35" stop-color="#ffe9a0"/><stop offset=".7" stop-color="#ffca3a"/><stop offset="1" stop-color="#a86d04"/></linearGradient>
+  <radialGradient id="gL"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".42"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gF" gradientUnits="userSpaceOnUse" cx="50" cy="60" r="66"><stop offset=".5" stop-color="#ffca3a"/><stop offset="1" stop-color="#ffca3a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gD" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#fdfaf1"/><stop offset="1" stop-color="#e4dcc6"/></radialGradient></defs>
+  <circle cx="50" cy="60" r="60" fill="url(#gL)"/>
+  <g id="raios">${Array.from({length: 14}, (_, i) => `<path d="M48.6 60L46.4 -6L53.6 -6L51.4 60Z" fill="url(#gF)" opacity="${i % 2 ? .8 : .45}" transform="rotate(${f(i * 360 / 14)} 50 60)"/>`).join('')}</g>
+  <g id="giro">${Array.from({length: 9}, (_, i) => mini(i)).join('')}</g>
+  <g id="pend"><g id="swing"><g id="ocioso"><path d="M50 -20L50 14" stroke="#ffe9a0" stroke-width=".7"/><circle cx="50" cy="13.6" r="2.4" fill="none" stroke="url(#gC)" stroke-width="1.1"/><rect x="44" y="15.4" width="12" height="7.4" rx="1.4" fill="url(#gC)"/><g id="bola"></g></g></g></g>
+  <g>${Array.from({length: 18}, (_, i) => `<path class="faisca" d="${estrela(0, 0, i % 3 ? 1.6 : 2.6)}" fill="${['#ffca3a', '#fff', '#ff8078'][i % 3]}"/>`).join('')}</g></svg>`);
+$('neve').innerHTML = Array.from({length: 22}, (_, i) => { const t = 3 + i * 7 % 5; return `<i style="left:${(i * 37 + 5) % 97}%;width:${t}px;height:${t}px;animation-duration:${7 + i * 5 % 7}s;animation-delay:-${i * 13 % 11}s"></i>`; }).join('');
+{ // cordão de luzes no alto
+  let fio = 'M-20 8', l = '';
+  for (let k = 0; k < 8; k++) {
+    const x0 = -20 + k * 155; fio += `Q${x0 + 77.5} 74 ${x0 + 155} 8`;
+    for (let j = 1; j < 6; j++) { const t = j / 6, x = f(x0 + 155 * t), y = f(8 * (1 - t) ** 2 + 2 * 74 * t * (1 - t) + 8 * t * t), c = ['#ffca3a', '#ff5a55', '#fff', '#7fe3a2'][(k * 5 + j) % 4];
+      l += `<g class="l" style="animation-delay:-${(k * 5 + j) * .37 % 2.4}s"><circle cx="${x}" cy="${f(y + 10)}" r="13" fill="${c}" opacity=".18"/><path d="M${x} ${f(y + 3)}q5.5 6 0 14q-5.5 -8 0 -14Z" fill="${c}"/></g><rect x="${f(x - 2)}" y="${f(y - 1)}" width="4" height="5" rx="1" fill="#04301a"/>`; }
+  }
+  $('luzes').innerHTML = `<path d="${fio}" fill="none" stroke="#04301a" stroke-width="2"/>${l}`;
 }
+function porBola(n) {
+  $('cena').setAttribute('aria-label', n ? 'Bola ' + pedra(n) : 'Natal em Família');
+  $('bola').innerHTML = `<circle cx="50" cy="62" r="40" fill="url(#${n && vermelha(n) ? 'gR' : n ? 'gV' : 'gR'})"/><path d="M17 80A40 40 0 0 0 83 80A44 44 0 0 1 17 80Z" fill="#fff" opacity=".13"/>`
+    + `<circle cx="50" cy="63.5" r="${n ? 29 : 32}" fill="url(#gD)" stroke="url(#gC)" stroke-width="1.6"/>`
+    + (n ? `<text x="50" y="53" font-size="15" text-anchor="middle" font-family="Letra" fill="${vermelha(n) ? VERM : VERDE}">${letra(n)}</text><text x="50" y="81" font-size="33" text-anchor="middle" font-family="Num" fill="${TINTA}">${n}</text>`
+      : `<image href="${LOGO}" x="32.4" y="38.5" width="35.2" height="50"/>`)
+    + `<path d="M20.5 47Q27 31.5 42 27.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".75"/><circle cx="17.8" cy="54.5" r="1.7" fill="#fff" opacity=".7"/>`;
+}
+async function girar(resto) {
+  tocar('girar');
+  if (calmo.matches) return pausa(300);
+  const mn = [...document.querySelectorAll('.mn')], troca = () => mn.forEach(m => m.textContent = resto[acaso(resto.length)]);
+  troca();
+  $('pend').animate([{transform: 'translateY(0)'}, {transform: 'translateY(6px)', offset: .3}, {transform: 'translateY(-125px)'}], {duration: 380, easing: 'ease-in', fill: 'forwards'});
+  $('giro').animate([{opacity: 0, transform: 'rotate(0) scale(.2)'}, {opacity: 1, transform: 'rotate(200deg) scale(1)', offset: .25}, {opacity: 1, transform: 'rotate(760deg) scale(1.08)', offset: .8}, {opacity: 0, transform: 'rotate(960deg) scale(.1)'}], {duration: 1500, delay: 180, easing: 'ease-in-out'});
+  for (let i = 0; i < 7; i++) { await pausa(210); troca(); }
+  await pausa(130);
+}
+function revelar(n) { // a bola cai, quica, balança e solta estrelas
+  porBola(n);
+  const sobe = $('pend').getAnimations();
+  if (calmo.matches) { sobe.forEach(a => a.cancel()); return tocar('sair'); }
+  tocar('sair', .3);
+  $('pend').animate([{transform: 'translateY(-125px)', easing: 'cubic-bezier(.5,0,.9,.6)'}, {transform: 'translateY(9px)', offset: .42, easing: 'ease-out'}, {transform: 'translateY(-9px)', offset: .62, easing: 'ease-in-out'}, {transform: 'translateY(3px)', offset: .82, easing: 'ease-in-out'}, {transform: 'none'}], {duration: 850});
+  sobe.forEach(a => a.cancel());
+  $('swing').animate([0, 0, 11, -9, 6.5, -4.5, 2.5, -1, 0].map(g => ({transform: `rotate(${g}deg)`, easing: 'ease-in-out'})), {duration: 3400});
+  $('raios').animate([{opacity: 0, transform: 'scale(.3) rotate(0)'}, {opacity: 1, transform: 'scale(1) rotate(14deg)', offset: .25}, {opacity: 0, transform: 'scale(1.15) rotate(50deg)'}], {duration: 2300, delay: 300, easing: 'ease-out'});
+  document.querySelectorAll('.faisca').forEach((e, i) => {
+    const a = i * Math.PI * 2 / 18 + .2, r = 50 + i * 17 % 22, x = Math.cos(a), y = Math.sin(a);
+    e.animate([{opacity: 1, transform: `translate(${50 + 30 * x}px,${60 + 30 * y}px) scale(.4)`}, {opacity: 1, transform: `translate(${50 + r * x}px,${60 + r * y}px) rotate(150deg) scale(1.3)`, offset: .55}, {opacity: 0, transform: `translate(${50 + r * 1.1 * x}px,${66 + r * 1.1 * y}px) rotate(260deg) scale(.2)`}], {duration: 1500 + i % 4 * 160, delay: 330, easing: 'cubic-bezier(.15,.7,.4,1)'});
+  });
+}
+
+/* ---------- Sorteio: conferência ---------- */
 // Posições (coluna * 5 + linha) que valem para bater; 12 é o centro livre.
 const CINCO = [0, 1, 2, 3, 4], JOGOS = {
   cheia: [[...Array(25).keys()]],
   cantos: [[0, 4, 20, 24]],
   linha: [...CINCO.map(c => CINCO.map(l => c * 5 + l)), ...CINCO.map(l => CINCO.map(c => c * 5 + l)), CINCO.map(i => i * 6), CINCO.map(i => i * 5 + 4 - i)]
 };
-// Confere só com as bolas sorteadas: em que bola completou, ou o que falta no jogo mais adiantado.
+// Confere só com as bolas deste sorteio: em que bola completou, ou o que falta no jogo mais adiantado.
 function conferir(n) {
   const col = numeros(sorteador(R.lote + '|' + n + '|0')), v = col.flat(), ordem = new Map(R.bolas.map((b, i) => [b, i + 1]));
   let bateu = 0, casas = [], falta = null;
   for (const j of JOGOS[R.regra]) {
-    const f = j.map(i => v[i]).filter(x => x && !ordem.has(x));
-    if (!f.length) {
+    const fl = j.map(i => v[i]).filter(x => x && !ordem.has(x));
+    if (!fl.length) {
       const b = Math.max(...j.map(i => v[i] ? ordem.get(v[i]) : 0));
       if (!bateu || b < bateu) { bateu = b; casas = j; }
-    } else if (!falta || f.length < falta.length) falta = f;
+    } else if (!falta || fl.length < falta.length) falta = fl;
   }
   return {n, col, v, ordem, bateu, casas, falta};
 }
+const por = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
 function pintarConf() {
-  const c = R.atual ? conferir(R.atual) : null, V = $('veredito');
-  $('cartela').hidden = !c; V.className = c?.bateu ? 'sim' : '';
-  const por = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
-  if (!c) { por('veredito', ''); por('detalhe', 'Digite o número que está no rodapé da cartela, à esquerda, e toque em Conferir.'); }
+  if (!R) return;
+  por('vinculo', `Cartelas ${R.lote}, nº ${R.de} a ${R.ate}. Vale ${REGRAS[R.regra]}.`);
+  const fora = atual && (atual < R.de || atual > R.ate), c = atual && !fora ? conferir(atual) : null;
+  $('cartela').hidden = !c; $('veredito').className = c?.bateu ? 'sim' : '';
+  if (fora) { por('veredito', 'Fora do sorteio'); por('detalhe', `A cartela nº ${atual} não participa deste sorteio. Valem as de nº ${R.de} a ${R.ate}.`); }
+  else if (!c) { por('veredito', ''); por('detalhe', 'Digite o número que está no rodapé da cartela, à esquerda.'); }
   else {
-    por('veredito', c.bateu ? 'Bateu!' : 'Não bateu');
     const nb = R.bolas.length, at = nb - c.bateu;
+    por('veredito', c.bateu ? 'Bateu!' : 'Não bateu');
     por('detalhe', c.bateu
       ? `A cartela nº ${c.n} completou na ${c.bateu}ª bola, ${pedra(R.bolas[c.bateu - 1])}` + (at ? `. Depois dela ${at > 1 ? `já saíram mais ${at} bolas` : 'já saiu mais 1 bola'}.` : ', a última sorteada.')
-      : !nb ? 'Nenhuma bola foi sorteada nesta rodada.'
+      : !nb ? 'Nenhuma bola foi sorteada ainda.'
       : `Na cartela nº ${c.n} ainda ${c.falta.length > 1 ? `faltam ${c.falta.length} números` : 'falta 1 número'}${R.regra === 'linha' ? ' na linha mais adiantada' : ''}: ${c.falta.map(pedra).join(', ')}.`);
-    const s = {...S, letras: true}, m = molde(s), T = textos(c, m);
+    const m = molde({...S, letras: true});
     let marcas = '';
     c.v.forEach((x, i) => {
-      const cx = GX + CW * (Math.floor(i / 5) + .5), cy = m.gy + m.rh * (i % 5 + .5);
       if (!x || !c.ordem.has(x)) return;
-      marcas += `<path d="${bola(cx, cy, 5.1)}" fill="${c.bateu && c.casas.includes(i) ? OURO : '#bfe3cb'}"/>`;
+      marcas += `<path d="${bola(GX + CW * (Math.floor(i / 5) + .5), m.gy + m.rh * (i % 5 + .5), 5.1)}" fill="${c.bateu && c.casas.includes(i) ? OURO : '#bfe3cb'}"/>`;
     });
-    $('cartela').innerHTML = `<svg viewBox="2 2 76 96" role="img" aria-label="Cartela nº ${c.n} com os números sorteados marcados">${m.F.map(svgForma).join('')}${marcas}${T.map(svgForma).join('')}</svg><small>Compare com a cartela de papel: os números têm que ser iguais. Se não forem, corrija o código.</small>`;
+    $('cartela').innerHTML = `<svg viewBox="2 2 76 96" role="img" aria-label="Cartela nº ${c.n} com os números sorteados marcados">${m.F.map(svgForma).join('')}${marcas}${textos(c, m).map(svgForma).join('')}</svg><small>Compare com a cartela de papel: os números têm que ser iguais.</small>`;
   }
   $('lista').innerHTML = R.conferidas.map(n => { const b = conferir(n).bateu; return `<li><button type="button" data-n="${n}">Cartela nº ${n}<span class="${b ? 'sim' : ''}">${b ? `Bateu na ${b}ª bola` : 'Não bateu'}</span></button></li>`; }).join('');
 }
+function festa() {
+  $('confete').innerHTML = '';
+  tocar('bateu');
+  if (calmo.matches) return;
+  $('confete').innerHTML = Array.from({length: 70}, (_, i) => `<i style="left:${acaso(100)}%;background:${[VERM, OURO, '#35b56b', '#ff8078'][i % 4]};--x:${acaso(160) - 80}px;--r:${acaso(1400) - 700}deg;animation-delay:${acaso(900)}ms"></i>`).join('');
+  setTimeout(() => $('confete').innerHTML = '', 4200);
+}
+
+/* ---------- Sorteio: tela ---------- */
 function pintar() {
-  const b = R.bolas, ult = b.at(-1), fim = b.length === 75;
-  palco(ult);
+  const b = R?.bolas || [], ult = b.at(-1), fim = b.length === 75;
+  porBola(ult);
+  $('titulo').textContent = R ? R.nome : 'Sorteio';
+  $('dados').innerHTML = (R ? `Sorteio <b>${esc(R.id)}</b> com as cartelas <b>${esc(R.lote)}</b>, nº ${R.de} a ${R.ate}. Vale ${REGRAS[R.regra]}. ` : leitura ? 'Nenhum sorteio começou ainda. ' : 'Crie um sorteio e escolha quais cartelas impressas valem. ') + '<span id="estado"></span>';
+  estado();
   $('painel').innerHTML = CINCO.map(c => `<b>${'BINGO'[c]}</b>` + Array.from({length: 15}, (_, i) => { const n = c * 15 + i + 1; return `<span class="${n === ult ? 'ultima' : b.includes(n) ? 'saiu' : ''}">${n}</span>`; }).join('')).join('');
   $('conta').textContent = b.length ? `${b.length} de 75 bolas` : '75 bolas no globo';
   $('ultimas').innerHTML = b.length > 1 ? 'Antes desta: ' + b.slice(-6, -1).reverse().map(n => `<i>${pedra(n)}</i>`).join('') : '';
-  $('sortear').textContent = fim ? 'Saíram todas as bolas' : 'Sortear bola';
+  const venc = R ? R.conferidas.map(n => [n, conferir(n).bateu]).filter(x => x[1]).sort((x, y) => x[1] - y[1]) : [];
+  $('bateram').innerHTML = venc.length ? 'Bateram: ' + venc.map(([n, k]) => `<i>Cartela ${n}, na ${k}ª bola</i>`).join('') : '';
+  $('sortear').textContent = !R ? 'Novo sorteio' : fim ? 'Saíram todas as bolas' : 'Sortear bola';
   $('sortear').setAttribute('aria-disabled', fim);
-  $('desfazer').disabled = $('nova').disabled = !b.length;
-  desarmar(); pintarConf();
-  try { localStorage.setItem('bingo-natal-sorteio', JSON.stringify(R)); } catch {}
+  $('desfazer').disabled = !b.length; $('abrir-conf').disabled = !R; $('abrir-lista').disabled = !D.size;
+  $('sortear').hidden = $('desfazer').hidden = $('abrir-novo').hidden = $('editar').hidden = leitura;
+  if (!R) $('abrir-novo').hidden = $('editar').hidden = true;
+  pintarConf(); if ($('d-lista').open) pintarLista();
 }
-function desarmar() { clearTimeout(armada); armada = 0; $('nova').className = ''; $('nova').textContent = 'Nova rodada'; }
 $('sortear').addEventListener('click', async () => {
+  if (!R) return abrirNovo(false);
   if (girando || R.bolas.length === 75) return;
-  girando = true; desarmar();
-  const resto = Array.from({length: 75}, (_, i) => i + 1).filter(n => !R.bolas.includes(n)), n = resto[acaso(resto.length)];
-  $('sortear').setAttribute('aria-disabled', true); $('desfazer').disabled = $('nova').disabled = true;
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) await new Promise(r => setTimeout(r, 300));
-  else for (let i = 0; i < 11; i++) { palco(resto[acaso(resto.length)]); await new Promise(r => setTimeout(r, 50 + i * 9)); }
-  R.bolas.push(n); girando = false; pintar(); $('voz').textContent = 'Saiu ' + pedra(n);
+  const s = R, resto = () => Array.from({length: 75}, (_, i) => i + 1).filter(n => !s.bolas.includes(n));
+  girando = true; $('sortear').setAttribute('aria-disabled', true); for (const i of ['desfazer', 'abrir-conf', 'abrir-novo', 'abrir-lista', 'editar']) $(i).disabled = true;
+  await girar(resto());
+  const r = resto(), n = r[acaso(r.length)];
+  s.bolas = [...s.bolas, n]; girando = false;
+  for (const i of ['abrir-novo', 'editar']) $(i).disabled = false;
+  gravar(s, ['bolas']); pintar(); revelar(n); $('voz').textContent = 'Saiu ' + pedra(n);
 });
-$('desfazer').addEventListener('click', () => { if (!girando && R.bolas.length) { R.bolas.pop(); pintar(); } });
-$('nova').addEventListener('click', () => {
-  if (girando) return;
-  if (!armada) { $('nova').className = 'sim'; $('nova').textContent = 'Apagar o sorteio? Toque de novo'; armada = setTimeout(desarmar, 5000); return; }
-  R.bolas = []; R.conferidas = []; R.atual = 0; $('cnum').value = ''; pintar(); $('sortear').focus();
-});
+$('desfazer').addEventListener('click', () => { if (!girando && R?.bolas.length) { R.bolas = R.bolas.slice(0, -1); gravar(R, ['bolas']); pintar(); } });
 $('fconf').addEventListener('submit', e => {
-  e.preventDefault(); lerConf();
-  const n = int($('cnum').value, 1, 102999, 0); if (!n) return;
-  R.atual = n; R.conferidas = [n, ...R.conferidas.filter(x => x !== n)].slice(0, 12); pintar();
-  $('veredito').scrollIntoView({block: 'nearest'});
+  e.preventDefault();
+  const n = int($('cnum').value, 1, 102999, 0); if (!n || !R) return;
+  atual = n;
+  if (n >= R.de && n <= R.ate) {
+    if (!leitura) { R.conferidas = [n, ...R.conferidas.filter(x => x !== n)].slice(0, 30); gravar(R, ['conferidas']); }
+    conferir(n).bateu ? festa() : tocar('nao');
+  } else tocar('nao');
+  pintar(); $('cnum').select();
 });
-function lerConf() { R.regra = $('regra').value; R.lote = $('clote').value.trim().toUpperCase() || R.lote; $('clote').value = R.lote; }
-for (const id of ['regra', 'clote']) $(id).addEventListener('change', () => { lerConf(); pintar(); });
-$('lista').addEventListener('click', e => { const n = Number(e.target.closest('button')?.dataset.n); if (n) { R.atual = n; $('cnum').value = n; pintar(); } });
+$('lista').addEventListener('click', e => { const n = Number(e.target.closest('button')?.dataset.n); if (n) { atual = n; $('cnum').value = n; pintarConf(); $('d-conf').scrollTop = 0; } });
+$('abrir-conf').addEventListener('click', () => { if (!R || girando) return; atual = 0; $('cnum').value = ''; pintarConf(); $('d-conf').showModal(); $('cnum').focus(); });
+
+// Novo sorteio e alteração dos dados
+const faixa = o => `${o.lote}, nº ${o.de} a ${o.ate}`;
+function opcoes(sel) {
+  const M = new Map();
+  for (const o of [...L.values()].sort((a, b) => b.em - a.em)) M.set(faixa(o), o);
+  for (const o of D.values()) if (!M.has(faixa(o))) M.set(faixa(o), o);
+  const g = {lote: S.lote, de: S.inicio, ate: S.inicio + S.qtd - 1}; if (!M.has(faixa(g))) M.set(faixa(g), g);
+  $('nlote').innerHTML = [...M].map(([k, o]) => `<option value="${esc(k)}" data-o="${esc(JSON.stringify([o.lote, o.de, o.ate]))}">${esc(k)}</option>`).join('') + '<option value="">Outras cartelas (preencha abaixo)</option>';
+  $('nlote').value = M.has(sel) ? sel : '';
+}
+function deOpcao() { const o = $('nlote').selectedOptions[0]?.dataset.o; if (o) [$('ncod').value, $('nde').value, $('nate').value] = JSON.parse(o); }
+function abrirNovo(ed) {
+  if (girando) return;
+  editando = ed;
+  const ult = ed ? R : [...D.values()].sort((a, b) => b.criado - a.criado)[0], lt = [...L.values()].sort((a, b) => b.em - a.em)[0];
+  const base = ult || lt || {lote: S.lote, de: S.inicio, ate: S.inicio + S.qtd - 1};
+  opcoes(faixa(base)); $('ncod').value = base.lote; $('nde').value = base.de; $('nate').value = base.ate;
+  let k = D.size + 1; while ([...D.values()].some(o => o.nome === 'Sorteio ' + k)) k++;
+  $('nnome').value = ed ? R.nome : 'Sorteio ' + k; $('nregra').value = ult?.regra || 'cheia';
+  textoNovo(); $('d-novo').showModal();
+}
+function textoNovo() {
+  $('t-novo').textContent = editando ? 'Alterar dados' : 'Novo sorteio'; $('comecar').textContent = editando ? 'Salvar' : 'Começar sorteio';
+  $('nota').textContent = editando ? 'As bolas já sorteadas continuam. A conferência passa a usar as cartelas escolhidas aqui.' : 'As cartelas podem ser as mesmas do sorteio anterior: as bolas começam do zero e a conferência usa só este sorteio.';
+}
+$('nlote').addEventListener('change', deOpcao);
+for (const i of ['ncod', 'nde', 'nate']) $(i).addEventListener('input', () => { const k = faixa({lote: $('ncod').value.trim().toUpperCase(), de: $('nde').value, ate: $('nate').value}); $('nlote').value = [...$('nlote').options].some(o => o.value === k) ? k : ''; });
+$('fnovo').addEventListener('submit', e => {
+  e.preventDefault();
+  let de = int($('nde').value, 1, 102999, 1), ate = int($('nate').value, 1, 102999, 1); if (de > ate) [de, ate] = [ate, de];
+  const o = {nome: $('nnome').value.trim() || 'Sorteio', lote: $('ncod').value.trim().toUpperCase(), de, ate, regra: $('nregra').value};
+  if (!o.lote) return $('ncod').focus();
+  if (editando && R) Object.assign(R, o);
+  else { let id; do id = 'S-' + codigo(); while (D.has(id)); R = {id, ...o, bolas: [], conferidas: [], criado: Date.now()}; }
+  atual = 0; gravar(R, Object.keys(o)); $('d-novo').close(); pintar(); if (!editando) $('sortear').focus();
+});
+$('abrir-novo').addEventListener('click', () => abrirNovo(false));
+$('editar').addEventListener('click', () => R && abrirNovo(true));
+
+// Sorteios salvos
+const dia = t => t ? new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '';
+function pintarLista() {
+  $('salvos').innerHTML = [...D.values()].sort((a, b) => b.criado - a.criado).map(o => {
+    const g = R; R = o; const v = o.conferidas.filter(n => conferir(n).bateu); R = g;
+    return `<li><div><b>${esc(o.nome)}</b>${esc(o.id)}, ${dia(o.criado)}. ${o.bolas.length} ${o.bolas.length === 1 ? 'bola' : 'bolas'}.<br>Cartelas ${esc(faixa(o))}.${v.length ? ` ${v.length > 1 ? 'Bateram' : 'Bateu'}: ${v.join(', ')}.` : ''}</div>`
+      + `<button type="button" data-abrir="${esc(o.id)}"${o === R ? ' disabled' : ''}>${o === R ? 'Na tela' : 'Abrir'}</button>${leitura ? '' : `<button type="button" class="leve" data-apagar="${esc(o.id)}">Apagar</button>`}</li>`;
+  }).join('') || '<li>Nenhum sorteio salvo.</li>';
+}
+$('abrir-lista').addEventListener('click', () => { if (!girando) { pintarLista(); $('d-lista').showModal(); } });
+$('salvos').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.abrir) { R = D.get(b.dataset.abrir); atual = 0; guardar(); $('d-lista').close(); return pintar(); }
+  const id = b.dataset.apagar;
+  if (!b.classList.contains('sim')) { b.classList.add('sim'); b.textContent = 'Apagar mesmo?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('sim'); b.textContent = 'Apagar'; } }, 5000); return; }
+  const l = local[id]; clearTimeout(l?.timer);
+  const sai = () => { D.delete(id); delete local[id]; if (R?.id === id) { R = [...D.values()].sort((x, y) => y.atualizado - x.atualizado)[0] || null; atual = 0; } guardar(); pintar(); };
+  if (db && l?.nuvem) { b.disabled = true; db.doc('sorteios/' + id).delete().then(sai, () => { b.disabled = false; b.textContent = 'Não apagou. Tentar de novo'; }); } else sai();
+});
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d && (e.clientX || e.clientY)) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } else if (e.target.closest('[data-fechar]')) d.close(); }));
+const pintarSom = () => { $('som').textContent = som ? 'Som ligado' : 'Som desligado'; $('som').setAttribute('aria-pressed', som); };
+$('som').addEventListener('click', () => { som = !som; por1('bingo-natal-som', som); pintarSom(); if (som) tocar('sair'); else if (ac) { ac.close(); ac = null; } });
 $('cheia').hidden = !document.fullscreenEnabled;
 $('cheia').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : $('sorteio-v').requestFullscreen()).catch(() => { $('cheia').hidden = true; }));
 document.addEventListener('fullscreenchange', () => $('cheia').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia');
@@ -519,6 +848,27 @@ function rota() {
   document.querySelectorAll('header a').forEach(a => a.hash === (s ? '#sorteio' : '#cartelas') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 addEventListener('hashchange', rota);
+function abrirSalvos(d) {
+  som = ler1('bingo-natal-som') !== false; pintarSom();
+  for (const [k, o] of ler1('bingo-natal-lotes') || []) L.set(k, o);
+  for (const o of ler1('bingo-natal-sorteios') || []) { D.set(o.id, limpar(o.id, o)); local[o.id] = {sujo: new Set(o.sujo), nuvem: !!o.nuvem}; }
+  R = D.get(d?.id || ler1('bingo-natal-atual')) || null;
+  const velho = ler1('bingo-natal-sorteio') || d?.R; // sorteio da versão anterior da página
+  if (velho?.bolas?.length && !D.size) {
+    const id = 'S-' + codigo();
+    R = limpar(id, {...velho, nome: 'Sorteio 1', lote: velho.lote || S.lote, de: S.inicio, ate: Math.max(S.inicio + S.qtd - 1, ...velho.conferidas || []), criado: Date.now()});
+    gravar(R, ['bolas']);
+  }
+  try { localStorage.removeItem('bingo-natal-sorteio'); } catch {}
+  pintar(); rota();
+  if (d?.dlg && $(d.dlg) && (R || d.dlg !== 'd-conf')) {
+    if (d.dlg === 'd-novo') { editando = d.editando && !!R; opcoes(''); textoNovo(); }
+    if (d.dlg === 'd-lista') pintarLista();
+    for (const [i, v] of Object.entries(d.campos || {})) $(i).value = v;
+    atual = d.atual || 0; pintarConf(); $(d.dlg).showModal();
+  }
+  ligarNuvem();
+}
 
 /* ---------- Início ---------- */
 const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt());
@@ -527,14 +877,10 @@ const iniciar = d => {
   let salvo = d?.S;
   if (!salvo) try { salvo = JSON.parse(localStorage.getItem('bingo-natal')); } catch {}
   S = {...PADRAO, ...salvo}; pag = d?.pag || 0; preencher(); atualizar();
-  let rod = d?.R;
-  if (!rod) try { rod = JSON.parse(localStorage.getItem('bingo-natal-sorteio')); } catch {}
-  R = {...R, ...rod}; R.lote ||= S.lote;
-  $('regra').value = R.regra; $('clote').value = R.lote; $('cnum').value = d?.cnum ?? (R.atual || '');
-  pintar(); rota();
+  abrirSalvos(d);
 };
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({S, pag, R, cnum: $('cnum').value}));
+hot?.snapshot?.(() => ({S, pag, id: R?.id, atual, editando, dlg: document.querySelector('dialog[open]')?.id, campos: Object.fromEntries(['cnum', 'nnome', 'nlote', 'ncod', 'nde', 'nate', 'nregra'].map(i => [i, $(i).value]))}));
 hot?.ready ? hot.ready(iniciar) : iniciar(hot?.data);
 }
 </script>
