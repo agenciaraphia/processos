@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bingo Natal em Família</title>
-<meta name="claude:search" content="Gerador de cartelas de bingo de Natal para imprimir. A pessoa escolhe quantas cartelas quer, vê as folhas A4 com seis cartelas de 8 x 10 cm e baixa o PDF pronto para recortar. Fundo verde, cartelas brancas com guirlanda, bolas de Natal e a logo Natal em Família no topo e no centro. Bingo card generator, printable Christmas bingo.">
+<meta name="claude:search" content="Bingo de Natal completo: gerador de cartelas para imprimir e sorteador de bolas. A pessoa baixa o PDF colorido ou em preto e branco, com seis cartelas de 8 x 10 cm por folha A4, sorteia as 75 bolas numa tela com painel de números e confere pelo número da cartela se alguém bateu. Fundo verde, bola de Natal grande, guirlanda e a logo Natal em Família. Bingo card generator, bingo caller, number draw and winner check.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@500;700;800&display=swap">
 <style>
@@ -40,10 +40,57 @@ section ul{margin:20px 0 0;padding:0;list-style:none;display:grid;grid-template-
 section li b{display:block;font-weight:800;font-size:17px;color:var(--ouro)}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:1fr 1fr;align-items:start}form>.toda{grid-column:1/-1}h1{margin-bottom:18px}}
 @media(max-width:560px){form{grid-template-columns:minmax(0,1fr)}section ul{grid-template-columns:minmax(0,1fr);gap:12px}#pag{min-width:0;flex:1}#ir{margin-left:0;width:100%}}
+header{display:flex;gap:8px;max-width:1360px;margin:auto;padding:16px max(16px,3vw) 0}
+header a{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;font-weight:800;color:#fff;text-decoration:none;background:var(--escuro)}
+header a[aria-current]{background:#fff;color:var(--verde)}
+main[hidden],[hidden]{display:none!important}
+#sorteio-v{grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:var(--verde)}
+#sorteio-v:fullscreen{max-width:none;overflow:auto;align-content:start}
+#palco{background:#fff;border-radius:14px;overflow:hidden}
+#palco svg{display:block;width:100%;max-height:54vh}
+#sortear{background:var(--ouro);color:var(--tinta);min-height:68px;font-size:23px;width:100%;margin-top:14px}
+#sortear:hover{background:#ffd75f}
+#sortear[aria-disabled=true]{opacity:.65;cursor:default}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.dupla button{padding:4px 8px;line-height:1.2}
+#nova.sim{background:var(--vermelho)}
+.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:14px}
+.topo h1,.topo h2{margin:0}
+h2{font:400 32px/1.05 Lobster,cursive;margin:0 0 16px}
+#conta{font-weight:800;font-size:19px}
+#painel{display:grid;grid-template-columns:1.5fr repeat(15,minmax(0,1fr));gap:clamp(3px,.45vw,6px)}
+#painel>*{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;font-weight:800;font-size:clamp(14px,1.75vw,25px);background:var(--escuro);color:#9cc9ae}
+#painel>b{background:none;aspect-ratio:auto;color:#fff;font:400 clamp(24px,2.9vw,40px)/1 Lobster,cursive}
+#painel>.saiu{background:#fff;color:var(--tinta)}
+#painel>.ultima{background:var(--ouro);color:var(--tinta)}
+#ultimas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0;font-weight:700;min-height:44px}
+#ultimas i{font-style:normal;font-weight:800;background:var(--escuro);border-radius:22px;min-height:44px;display:grid;place-items:center;padding:0 14px}
+#conf{grid-column:1/-1;background:#fff;color:var(--tinta);border-radius:14px;padding:clamp(18px,2.6vw,34px);display:grid;grid-template-columns:minmax(0,300px) minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+#conf form{grid-template-columns:minmax(0,1fr)}
+#conf h2{margin:0;color:var(--verde)}
+#conf input,#conf select{width:100%;height:46px;border:2px solid var(--verde);border-radius:10px;padding:0 12px;font:700 17px Nunito,system-ui,sans-serif;background:#fff;color:var(--tinta)}
+#conf #cnum{height:64px;font-size:30px;font-weight:800}
+#conf button{background:var(--verde)}#conf button:hover{background:var(--escuro)}
+#conf form>button{min-height:54px;font-size:18px}
+#conf :focus-visible,#palco :focus-visible{outline-color:var(--vermelho)}
+#cartela svg{display:block;width:100%}
+#veredito{font:400 clamp(40px,4.6vw,64px)/1 Lobster,cursive;margin:0 0 12px;color:var(--vermelho)}
+#veredito.sim{color:var(--verde)}
+#detalhe{font-size:18px;margin:0 0 10px}
+#lista{list-style:none;margin:18px 0 0;padding:0}
+#lista:not(:empty)::before{content:"Conferidas nesta rodada";font-weight:800}
+#lista button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:start;align-items:center;background:none!important;color:var(--tinta);border-bottom:1px solid #cfdcd3;border-radius:0;padding:6px 0;font-weight:700}
+#lista span{color:var(--vermelho)}#lista .sim{color:var(--verde)}
+@media(min-width:861px){#painel>*{aspect-ratio:3/4;font-size:clamp(16px,2vw,30px)}}
+@media(max-width:1000px){#conf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#fala{grid-column:2;grid-row:1}#cartela{grid-column:2}#conf form{grid-row:1/3}}
+@media(max-width:860px){#sorteio-v{grid-template-columns:minmax(0,1fr)}#palco svg{max-height:40vh}}
+@media(max-width:560px){#conf{grid-template-columns:minmax(0,1fr)}#conf>*{grid-column:1!important;grid-row:auto!important}#cartela{order:1}
+#painel{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(16,auto);grid-auto-flow:column}#painel>*{aspect-ratio:auto;min-height:32px;font-size:17px}#painel>b{font-size:28px}}
 </style>
 </head>
 <body>
-<main>
+<header><a href="#cartelas">Cartelas</a><a href="#sorteio">Sorteio</a></header>
+<main id="cartelas-v">
 <div>
   <h1>Cartelas do bingo de Natal</h1>
   <form id="form">
@@ -60,11 +107,12 @@ section li b{display:block;font-weight:800;font-size:17px;color:var(--ouro)}
     <div>
       <label class="op"><input id="letras" type="checkbox"><span>Letras B I N G O nas colunas</span></label>
       <label class="op"><input id="corte" type="checkbox"><span>Linhas de corte</span></label>
+      <label class="op"><input id="pb" type="checkbox"><span>Preto e branco, economiza tinta</span></label>
     </div>
     <div>
-      <label for="lote">Código do sorteio de números</label>
+      <label for="lote">Código das cartelas</label>
       <input id="lote" type="text" maxlength="24" autocomplete="off" spellcheck="false">
-      <small>O mesmo código sempre refaz as mesmas cartelas. Anote para reimprimir ou conferir.</small>
+      <small>O mesmo código sempre refaz as mesmas cartelas. Anote: ele serve para reimprimir e para conferir quem bateu.</small>
       <button type="button" id="novo" style="margin-top:8px;width:100%">Embaralhar tudo de novo</button>
     </div>
     <div class="toda">
@@ -85,6 +133,35 @@ section li b{display:block;font-weight:800;font-size:17px;color:var(--ouro)}
     <li><b>Papel</b>Sulfite 75 g serve. Para reaproveitar as cartelas, use um papel de 180 g.</li>
   </ul>
 </section>
+</main>
+<main id="sorteio-v" hidden>
+  <div>
+    <div id="palco"></div>
+    <button type="button" id="sortear">Sortear bola</button>
+    <div class="dupla"><button type="button" id="desfazer">Desfazer a última</button><button type="button" id="nova">Nova rodada</button></div>
+  </div>
+  <div>
+    <div class="topo"><h1>Sorteio</h1><span id="conta"></span><button type="button" id="cheia">Tela cheia</button></div>
+    <div id="painel"></div>
+    <div id="ultimas"></div>
+    <p id="voz" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+  </div>
+  <div id="conf">
+    <form id="fconf">
+      <h2>Conferir quem bateu</h2>
+      <div><label for="cnum">Número da cartela</label><input id="cnum" type="number" inputmode="numeric" min="1" max="102999" step="1" required></div>
+      <div><label for="regra">Vale para bater</label><select id="regra">
+        <option value="cheia">Cartela cheia</option>
+        <option value="linha">Linha, coluna ou diagonal</option>
+        <option value="cantos">Quatro cantos</option>
+      </select></div>
+      <button type="submit">Conferir cartela</button>
+      <div><label for="clote">Código das cartelas impressas</label><input id="clote" type="text" maxlength="24" autocomplete="off" spellcheck="false">
+      <small>Precisa ser o mesmo código usado quando você baixou o PDF.</small></div>
+    </form>
+    <div id="cartela"></div>
+    <div id="fala"><p id="veredito" role="status"></p><p id="detalhe"></p><ul id="lista"></ul></div>
+  </div>
 </main>
 <script src="assets.js"></script>
 <script src="jspdf.umd.min.js"></script>
@@ -145,6 +222,31 @@ const estrela = (x, y, r) => Array.from({length: 10}, (_, i) => { const a = -Mat
 // brilho de luz no alto à esquerda da bola
 const brilho = (x, y, r) => { const p = a => [f(x + r * .66 * Math.cos(a)), f(y + r * .66 * Math.sin(a))]; return `M${p(3.35)}C${p(3.7)} ${p(4)} ${p(4.35)}`.replace(/,/g, ' '); };
 
+// guirlanda de pinheiro: folhas ao longo de duas curvas
+function guirlanda() {
+  const ramo = [[], []];
+  for (const m of [x => x, x => 80 - x]) for (let i = 0; i <= 46; i++) {
+    const t = i / 46, x = 3.6 + t * 26.4, y = 4.2 + Math.sin(t * Math.PI) * 3.6;
+    for (const l of [-1, 1]) {
+      const a = Math.cos(t * Math.PI) * .42 + l * (.75 + .3 * Math.sin(i * 2.3)), L = 2 + .5 * Math.sin(i * 1.7 + l);
+      const X = x + L * Math.cos(a), Y = Math.max(3.1, y + L * Math.sin(a)), nx = -Math.sin(a) * .38, ny = Math.cos(a) * .38, mx = (x + X) / 2, my = (y + Y) / 2;
+      ramo[(i + (l > 0)) % 3 ? 0 : 1].push(`M${f(m(x))} ${f(y)}C${f(m(mx + nx))} ${f(my + ny)} ${f(m(mx + nx))} ${f(my + ny)} ${f(m(X))} ${f(Y)}C${f(m(mx - nx))} ${f(my - ny)} ${f(m(mx - nx))} ${f(my - ny)} ${f(m(x))} ${f(y)}Z`);
+    }
+  }
+  const frutas = [];
+  for (const m of [x => x, x => 80 - x]) for (const t of [.12, .4, .64, .88]) frutas.push(bola(m(3.6 + t * 26.4), 4.2 + Math.sin(t * Math.PI) * 3.6, .75));
+  return [{d: ramo[0].join(''), fill: VERDE}, {d: ramo[1].join(''), fill: CLARO}, {d: frutas.join(''), fill: VERM, fruta: 1}];
+}
+
+// Versão de uma tinta só: verde e vermelho viram preto, dourado vira contorno, a logo fica toda preta.
+function semCor(o) {
+  if (o.img) return {...o, img: 2};
+  if (o.t) return {...o, c: o.c === '#ffffff' ? o.c : '#000000'};
+  if (o.fill === OURO || o.fruta) return {d: o.d, fill: '#ffffff', stroke: '#000000', w: .3};
+  const cor = c => !c || c === '#ffffff' ? c : c === CLARO ? '#808080' : c === '#fff6d8' ? '#ffffff' : '#000000';
+  return {...o, fill: cor(o.fill), stroke: cor(o.stroke)};
+}
+
 function molde(s) {
   const F = [], P = (d, fill, stroke, w) => F.push({d, fill, stroke, w});
   const topo = s.letras ? 21.5 : 31.5; // altura da logo do alto
@@ -163,20 +265,7 @@ function molde(s) {
     pend(m(16.2), 8, 8 + 2.6 * q, 'e', 2.5 * Math.sqrt(q));
     pend(m(23.6), 8, 8 + 6.4 * q, OURO, 2.2 * Math.sqrt(q));
   }
-  // guirlanda de pinheiro: folhas ao longo de duas curvas
-  const ramo = [[], []];
-  for (const m of [x => x, x => 80 - x]) for (let i = 0; i <= 46; i++) {
-    const t = i / 46, x = 3.6 + t * 26.4, y = 4.2 + Math.sin(t * Math.PI) * 3.6;
-    for (const l of [-1, 1]) {
-      const a = Math.cos(t * Math.PI) * .42 + l * (.75 + .3 * Math.sin(i * 2.3)), L = 2 + .5 * Math.sin(i * 1.7 + l);
-      const X = x + L * Math.cos(a), Y = Math.max(3.1, y + L * Math.sin(a)), nx = -Math.sin(a) * .38, ny = Math.cos(a) * .38, mx = (x + X) / 2, my = (y + Y) / 2;
-      ramo[(i + (l > 0)) % 3 ? 0 : 1].push(`M${f(m(x))} ${f(y)}C${f(m(mx + nx))} ${f(my + ny)} ${f(m(mx + nx))} ${f(my + ny)} ${f(m(X))} ${f(Y)}C${f(m(mx - nx))} ${f(my - ny)} ${f(m(mx - nx))} ${f(my - ny)} ${f(m(x))} ${f(y)}Z`);
-    }
-  }
-  P(ramo[0].join(''), VERDE); P(ramo[1].join(''), CLARO);
-  const frutas = [];
-  for (const m of [x => x, x => 80 - x]) for (const t of [.12, .4, .64, .88]) frutas.push(bola(m(3.6 + t * 26.4), 4.2 + Math.sin(t * Math.PI) * 3.6, .75));
-  P(frutas.join(''), VERM);
+  F.push(...guirlanda());
   F.push({img: 1, x: 40 - topo * .704 / 2, y: 4.3, w: topo * .704, h: topo});
   // letras dentro de bolas de Natal
   if (s.letras) [...'BINGO'].forEach((l, i) => {
@@ -197,12 +286,12 @@ function molde(s) {
   F.push({img: 1, x: 40 - lh * .704 / 2, y: gy + rh * 2.5 - lh / 2, w: lh * .704, h: lh});
   if (s.rodape) F.push({t: s.rodape, x: 45, y: 95.9, s: 3, c: TINTA, a: 'end'});
   P('M46 96L75 96', null, TINTA, .25);
-  return {F, gy, rh};
+  return {F: s.pb ? F.map(semCor) : F, gy, rh, pb: s.pb};
 }
 const textos = (c, m) => {
   const T = [{t: 'Nº ' + String(c.n).padStart(3, '0'), x: 5.2, y: 95.9, s: 3.3, c: VERM, a: 'start'}];
   c.col.forEach((col, i) => col.forEach((n, j) => n && T.push({t: String(n), x: GX + CW * (i + .5), y: m.gy + m.rh * (j + .5) + 2.9, s: 8.2, c: TINTA})));
-  return T;
+  return m.pb ? T.map(semCor) : T;
 };
 const lugar = i => [MX + (i % COLS) * C.w, MY + Math.floor(i / COLS) * C.h];
 function corte() {
@@ -215,10 +304,10 @@ function corte() {
 /* ---------- Tela ---------- */
 const esc = t => t.replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const svgForma = o => o.d ? `<path d="${o.d}" fill="${o.fill || 'none'}"${o.stroke ? ` stroke="${o.stroke}" stroke-width="${o.w}" stroke-linecap="round"` : ''}/>`
-  : o.img ? `<image href="${LOGO}" x="${f(o.x)}" y="${f(o.y)}" width="${f(o.w)}" height="${f(o.h)}"/>`
+  : o.img ? `<image href="${o.img === 2 ? LOGO_PB : LOGO}" x="${f(o.x)}" y="${f(o.y)}" width="${f(o.w)}" height="${f(o.h)}"/>`
   : `<text x="${f(o.x)}" y="${f(o.y)}" font-size="${o.s}" fill="${o.c}" text-anchor="${o.a || 'middle'}" font-family="${o.font || 'Num'}">${esc(o.t)}</text>`;
 
-const PADRAO = {qtd: 60, inicio: 1, rodape: 'Torneio', letras: true, corte: true, lote: 'NATAL-2026'};
+const PADRAO = {qtd: 60, inicio: 1, rodape: 'Torneio', letras: true, corte: true, pb: false, lote: 'NATAL-2026'};
 let S = {...PADRAO}, cartas = [], pag = 0, alvo = 0;
 const folhas = () => Math.ceil(cartas.length / POR_FOLHA);
 const int = (v, a, b, d) => { v = Math.floor(Number(v)); return v >= a ? Math.min(v, b) : d; };
@@ -242,7 +331,7 @@ function atualizar() {
 function preencher() { for (const k in PADRAO) typeof PADRAO[k] === 'boolean' ? $(k).checked = S[k] : $(k).value = S[k]; }
 function ler() {
   S = {qtd: int($('qtd').value, 1, 3000, S.qtd), inicio: int($('inicio').value, 1, 99999, S.inicio), rodape: $('rodape').value.trim(),
-    letras: $('letras').checked, corte: $('corte').checked, lote: $('lote').value.trim().toUpperCase() || S.lote};
+    letras: $('letras').checked, corte: $('corte').checked, pb: $('pb').checked, lote: $('lote').value.trim().toUpperCase() || S.lote};
   alvo = 0; $('aviso').textContent = ''; atualizar();
 }
 $('form').addEventListener('input', ler);
@@ -273,7 +362,7 @@ function pdfForma(doc, o, X, Y) {
     o.ops ||= ops(o.d);
     if (o.fill) { doc.setFillColor(o.fill); traco(doc, o.ops, X, Y); doc.fill(); }
     if (o.stroke) { doc.setDrawColor(o.stroke); doc.setLineWidth(o.w); traco(doc, o.ops, X, Y); doc.stroke(); }
-  } else if (o.img) doc.addImage(LOGO, 'PNG', o.x + X, o.y + Y, o.w, o.h, 'logo', 'FAST');
+  } else if (o.img) doc.addImage(o.img === 2 ? LOGO_PB : LOGO, 'PNG', o.x + X, o.y + Y, o.w, o.h, 'logo' + o.img, 'FAST');
   else {
     doc.setFont(o.font || 'Num', 'normal'); doc.setFontSize(pt(o.s)); doc.setTextColor(o.c);
     doc.text(o.t, o.x + X, o.y + Y, {align: {start: 'left', end: 'right'}[o.a] || 'center'});
@@ -303,7 +392,7 @@ const noClaude = !!window.claude?.use;
 const downloads = noClaude ? window.claude.use('downloads').catch(() => null) : null;
 $('form').addEventListener('submit', async e => {
   e.preventDefault(); ler(); preencher();
-  const b = $('baixar'), nome = `bingo-natal-em-familia-${S.inicio}-a-${S.inicio + S.qtd - 1}.pdf`;
+  const b = $('baixar'), nome = `bingo-natal-em-familia-${S.inicio}-a-${S.inicio + S.qtd - 1}-${S.lote.replace(/[^\w-]+/g, '-')}${S.pb ? '-preto-e-branco' : ''}.pdf`;
   b.disabled = true; b.textContent = 'Preparando o PDF…'; $('aviso').textContent = '';
   await new Promise(r => setTimeout(r, 30));
   try {
@@ -316,6 +405,8 @@ $('form').addEventListener('submit', async e => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
+    // o sorteio passa a conferir pelas cartelas que acabaram de ser baixadas
+    if (!R.bolas.length) { R.lote = S.lote; $('clote').value = R.lote; pintar(); }
     $('aviso').textContent = 'PDF gerado. Imprima em A4, tamanho real.';
   } catch (err) {
     console.error(err);
@@ -324,6 +415,111 @@ $('form').addEventListener('submit', async e => {
   b.disabled = false; b.textContent = 'Baixar PDF';
 });
 
+/* ---------- Sorteio ---------- */
+let R = {bolas: [], regra: 'cheia', lote: '', atual: 0, conferidas: []}, girando = false, armada = 0;
+const letra = n => 'BINGO'[Math.ceil(n / 15) - 1], pedra = n => letra(n) + '\u00a0' + n;
+function acaso(n) { // inteiro de 0 a n-1, sem viés
+  const v = new Uint32Array(1), lim = 4294967296 - 4294967296 % n;
+  do crypto.getRandomValues(v); while (v[0] >= lim);
+  return v[0] % n;
+}
+const enfeite = guirlanda().map(svgForma).join('');
+function palco(n) {
+  const cor = 'BNO'.includes(n && letra(n)) ? VERM : VERDE;
+  $('palco').innerHTML = `<svg viewBox="0 0 80 70" role="img" aria-label="${n ? 'Bola ' + pedra(n) : 'Natal em Família'}">${enfeite}` + (n
+    ? [{d: 'M40 0L40 8', stroke: VERDE, w: .5}, {d: caixa(36.5, 7, 7, 5, 1), fill: OURO}, {d: bola(40, 39, 28), fill: cor}, {d: brilho(40, 39, 35.5), stroke: '#ffffff', w: 1.3},
+      {t: letra(n), x: 40, y: 30, s: 17, c: '#ffffff', font: 'Letra'}, {t: String(n), x: 40, y: 56, s: 31, c: '#ffffff'}].map(svgForma).join('')
+    : svgForma({img: 1, x: 40 - 58 * .704 / 2, y: 7, w: 58 * .704, h: 58})) + '</svg>';
+}
+// Posições (coluna * 5 + linha) que valem para bater; 12 é o centro livre.
+const CINCO = [0, 1, 2, 3, 4], JOGOS = {
+  cheia: [[...Array(25).keys()]],
+  cantos: [[0, 4, 20, 24]],
+  linha: [...CINCO.map(c => CINCO.map(l => c * 5 + l)), ...CINCO.map(l => CINCO.map(c => c * 5 + l)), CINCO.map(i => i * 6), CINCO.map(i => i * 5 + 4 - i)]
+};
+// Confere só com as bolas sorteadas: em que bola completou, ou o que falta no jogo mais adiantado.
+function conferir(n) {
+  const col = numeros(sorteador(R.lote + '|' + n + '|0')), v = col.flat(), ordem = new Map(R.bolas.map((b, i) => [b, i + 1]));
+  let bateu = 0, casas = [], falta = null;
+  for (const j of JOGOS[R.regra]) {
+    const f = j.map(i => v[i]).filter(x => x && !ordem.has(x));
+    if (!f.length) {
+      const b = Math.max(...j.map(i => v[i] ? ordem.get(v[i]) : 0));
+      if (!bateu || b < bateu) { bateu = b; casas = j; }
+    } else if (!falta || f.length < falta.length) falta = f;
+  }
+  return {n, col, v, ordem, bateu, casas, falta};
+}
+function pintarConf() {
+  const c = R.atual ? conferir(R.atual) : null, V = $('veredito');
+  $('cartela').hidden = !c; V.className = c?.bateu ? 'sim' : '';
+  const por = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+  if (!c) { por('veredito', ''); por('detalhe', 'Digite o número que está no rodapé da cartela, à esquerda, e toque em Conferir.'); }
+  else {
+    por('veredito', c.bateu ? 'Bateu!' : 'Não bateu');
+    const nb = R.bolas.length, at = nb - c.bateu;
+    por('detalhe', c.bateu
+      ? `A cartela nº ${c.n} completou na ${c.bateu}ª bola, ${pedra(R.bolas[c.bateu - 1])}` + (at ? `. Depois dela ${at > 1 ? `já saíram mais ${at} bolas` : 'já saiu mais 1 bola'}.` : ', a última sorteada.')
+      : !nb ? 'Nenhuma bola foi sorteada nesta rodada.'
+      : `Na cartela nº ${c.n} ainda ${c.falta.length > 1 ? `faltam ${c.falta.length} números` : 'falta 1 número'}${R.regra === 'linha' ? ' na linha mais adiantada' : ''}: ${c.falta.map(pedra).join(', ')}.`);
+    const s = {...S, letras: true}, m = molde(s), T = textos(c, m);
+    let marcas = '';
+    c.v.forEach((x, i) => {
+      const cx = GX + CW * (Math.floor(i / 5) + .5), cy = m.gy + m.rh * (i % 5 + .5);
+      if (!x || !c.ordem.has(x)) return;
+      marcas += `<path d="${bola(cx, cy, 5.1)}" fill="${c.bateu && c.casas.includes(i) ? OURO : '#bfe3cb'}"/>`;
+    });
+    $('cartela').innerHTML = `<svg viewBox="2 2 76 96" role="img" aria-label="Cartela nº ${c.n} com os números sorteados marcados">${m.F.map(svgForma).join('')}${marcas}${T.map(svgForma).join('')}</svg><small>Compare com a cartela de papel: os números têm que ser iguais. Se não forem, corrija o código.</small>`;
+  }
+  $('lista').innerHTML = R.conferidas.map(n => { const b = conferir(n).bateu; return `<li><button type="button" data-n="${n}">Cartela nº ${n}<span class="${b ? 'sim' : ''}">${b ? `Bateu na ${b}ª bola` : 'Não bateu'}</span></button></li>`; }).join('');
+}
+function pintar() {
+  const b = R.bolas, ult = b.at(-1), fim = b.length === 75;
+  palco(ult);
+  $('painel').innerHTML = CINCO.map(c => `<b>${'BINGO'[c]}</b>` + Array.from({length: 15}, (_, i) => { const n = c * 15 + i + 1; return `<span class="${n === ult ? 'ultima' : b.includes(n) ? 'saiu' : ''}">${n}</span>`; }).join('')).join('');
+  $('conta').textContent = b.length ? `${b.length} de 75 bolas` : '75 bolas no globo';
+  $('ultimas').innerHTML = b.length > 1 ? 'Antes desta: ' + b.slice(-6, -1).reverse().map(n => `<i>${pedra(n)}</i>`).join('') : '';
+  $('sortear').textContent = fim ? 'Saíram todas as bolas' : 'Sortear bola';
+  $('sortear').setAttribute('aria-disabled', fim);
+  $('desfazer').disabled = $('nova').disabled = !b.length;
+  desarmar(); pintarConf();
+  try { localStorage.setItem('bingo-natal-sorteio', JSON.stringify(R)); } catch {}
+}
+function desarmar() { clearTimeout(armada); armada = 0; $('nova').className = ''; $('nova').textContent = 'Nova rodada'; }
+$('sortear').addEventListener('click', async () => {
+  if (girando || R.bolas.length === 75) return;
+  girando = true; desarmar();
+  const resto = Array.from({length: 75}, (_, i) => i + 1).filter(n => !R.bolas.includes(n)), n = resto[acaso(resto.length)];
+  $('sortear').setAttribute('aria-disabled', true); $('desfazer').disabled = $('nova').disabled = true;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) await new Promise(r => setTimeout(r, 300));
+  else for (let i = 0; i < 11; i++) { palco(resto[acaso(resto.length)]); await new Promise(r => setTimeout(r, 50 + i * 9)); }
+  R.bolas.push(n); girando = false; pintar(); $('voz').textContent = 'Saiu ' + pedra(n);
+});
+$('desfazer').addEventListener('click', () => { if (!girando && R.bolas.length) { R.bolas.pop(); pintar(); } });
+$('nova').addEventListener('click', () => {
+  if (girando) return;
+  if (!armada) { $('nova').className = 'sim'; $('nova').textContent = 'Apagar o sorteio? Toque de novo'; armada = setTimeout(desarmar, 5000); return; }
+  R.bolas = []; R.conferidas = []; R.atual = 0; $('cnum').value = ''; pintar(); $('sortear').focus();
+});
+$('fconf').addEventListener('submit', e => {
+  e.preventDefault(); lerConf();
+  const n = int($('cnum').value, 1, 102999, 0); if (!n) return;
+  R.atual = n; R.conferidas = [n, ...R.conferidas.filter(x => x !== n)].slice(0, 12); pintar();
+  $('veredito').scrollIntoView({block: 'nearest'});
+});
+function lerConf() { R.regra = $('regra').value; R.lote = $('clote').value.trim().toUpperCase() || R.lote; $('clote').value = R.lote; }
+for (const id of ['regra', 'clote']) $(id).addEventListener('change', () => { lerConf(); pintar(); });
+$('lista').addEventListener('click', e => { const n = Number(e.target.closest('button')?.dataset.n); if (n) { R.atual = n; $('cnum').value = n; pintar(); } });
+$('cheia').hidden = !document.fullscreenEnabled;
+$('cheia').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : $('sorteio-v').requestFullscreen()).catch(() => { $('cheia').hidden = true; }));
+document.addEventListener('fullscreenchange', () => $('cheia').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia');
+function rota() {
+  const s = location.hash === '#sorteio';
+  $('sorteio-v').hidden = !s; $('cartelas-v').hidden = s;
+  document.querySelectorAll('header a').forEach(a => a.hash === (s ? '#sorteio' : '#cartelas') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange', rota);
+
 /* ---------- Início ---------- */
 const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt());
 for (const [n, d] of [['Num', FONT_NUM], ['Letra', FONT_LETRA]]) new FontFace(n, bytes(d)).load().then(x => document.fonts.add(x));
@@ -331,9 +527,14 @@ const iniciar = d => {
   let salvo = d?.S;
   if (!salvo) try { salvo = JSON.parse(localStorage.getItem('bingo-natal')); } catch {}
   S = {...PADRAO, ...salvo}; pag = d?.pag || 0; preencher(); atualizar();
+  let rod = d?.R;
+  if (!rod) try { rod = JSON.parse(localStorage.getItem('bingo-natal-sorteio')); } catch {}
+  R = {...R, ...rod}; R.lote ||= S.lote;
+  $('regra').value = R.regra; $('clote').value = R.lote; $('cnum').value = d?.cnum ?? (R.atual || '');
+  pintar(); rota();
 };
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({S, pag}));
+hot?.snapshot?.(() => ({S, pag, R, cnum: $('cnum').value}));
 hot?.ready ? hot.ready(iniciar) : iniciar(hot?.data);
 }
 </script>
