@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),d=__dirname;
+await Promise.all([['b_margem','PAINEL-COM-BOLA-margem-de-recorte'],['b_cheia','PAINEL-COM-BOLA-folha-cheia'],['b_mapa','PAINEL-COM-BOLA-mapa-de-montagem']].map(async([h,o])=>{const p=await b.newPage();await p.goto(`file://${d}/${h}.html`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);await p.pdf({path:`${d}/${o}.pdf`,preferCSSPageSize:true,printBackground:true})}));await b.close()})()
