@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),d=__dirname,o=process.argv[2]||d;const so=process.argv[3];
+const J=[['painel',1890,2079,1],['parede',1920,1075,1]].map(async([n,w,h,s])=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:s});await p.goto(`file://${d}/${n}.html`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);await p.locator('#a').screenshot({path:`${o}/${n}.png`})});
+if(!so)for(const [n,f] of [['cheia','painel-natal-folha-cheia'],['margem','painel-natal-com-margem-de-recorte'],['mapa','mapa-de-montagem']])J.push((async()=>{const p=await b.newPage();await p.goto(`file://${d}/${n}.html`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);await p.pdf({path:`${o}/${f}.pdf`,preferCSSPageSize:true,printBackground:true})})());
+await Promise.all(J);await b.close()})()
